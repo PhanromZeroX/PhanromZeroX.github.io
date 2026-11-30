@@ -173,6 +173,8 @@ main{max-width:1180px; margin:0 auto; padding:18px 14px 90px}
 .badge.new{background:var(--green)}
 .badge.soon{background:#a99fd6}
 .badge.gold{background:linear-gradient(92deg,#ffd166,#ffb52e)}
+/* content calendar: past drops stay listed, just greyed back */
+.card.cal-past{opacity:.62; filter:grayscale(.55)}
 .muted{color:var(--muted)}
 .small{font-size:.86rem}
 .drip{height:14px; margin:26px 0 6px; background:
@@ -332,6 +334,7 @@ if(matchMedia("(prefers-reduced-motion: reduce)").matches) window.__pzHideLoad()
     <button class="tab active" data-goto="home">🏠 Home</button>
     <button class="tab" data-goto="videos">🎬 Videos</button>
     <button class="tab" data-goto="feed">📣 Feed</button>
+    <button class="tab" data-goto="calendar">📅 Calendar</button>
     <button class="tab" data-goto="devlog">🛠️ Dev Log</button>
     <button class="tab" data-goto="community">💬 Community</button>
     <button class="tab" data-goto="wall">🎨 Graffiti Wall</button>
@@ -483,6 +486,21 @@ if(matchMedia("(prefers-reduced-motion: reduce)").matches) window.__pzHideLoad()
       <p style="margin-bottom:0"><a class="btn" href="https://docs.google.com/forms/d/e/1FAIpQLSdbBXte9MhB0Q2zx-g18uBx6cZT_A4QmCMgtxUKdDlYMON0Qg/viewform" target="_blank" rel="noopener">drop feedback ↗</a> <a class="btn ghost" href="https://discord.gg/5aNyYs8jt" target="_blank" rel="noopener">hit the Discord ↗</a></p>
     </div>
   </div>
+</section>
+
+<!-- ================= CALENDAR ================= -->
+<section class="page" id="page-calendar">
+  <h1 class="spray">content calendar 📅</h1>
+  <p class="muted" style="font-weight:700">The public plan board — when I'm thinkin' about droppin' somethin', it lands here FIRST. Dates can move; that's the whole point of the 👀. Old drops stay on the board forever — nothin' gets deleted around here.</p>
+  <div class="card flat" style="margin-bottom:16px">
+    <h3 style="margin-top:0">🔑 the legend</h3>
+    <p style="margin:0;font-weight:700;line-height:2">
+      <span class="badge soon">PLANNED 👀</span> thinkin' about it, might move<br>
+      <span class="badge new">LOCKED IN ✅</span> it's happenin'<br>
+      <span class="badge gold">DROPPED 🎉</span> it's live — go watch it
+    </p>
+  </div>
+  <div id="cal-list"></div>
 </section>
 
 <!-- ================= DEV LOG ================= -->
@@ -1046,7 +1064,7 @@ function toast(msg){ const t = $("#toast"); t.textContent = msg; t.classList.add
 
 /* ---------- routing ---------- */
 try{ history.scrollRestoration = "manual"; }catch(e){}
-const PAGES = ["home","videos","feed","devlog","community","wall","resources","about","socials","rules","notifications","desk","lost"];
+const PAGES = ["home","videos","feed","calendar","devlog","community","wall","resources","about","socials","rules","notifications","desk","lost"];
 let pzBooted = false;
 function goto(page){
   if(!PAGES.includes(page)) page = "lost";
@@ -1505,13 +1523,52 @@ else {
   }
 }
 
+/* ---------- content calendar ---------- */
+/* Public plan board (data/calendar.json — Toko edits it when Phantom names
+   a day; there's no visitor/owner editing UI here, same as the Desk note).
+   Items render sorted by date: upcoming first (soonest on top), then past
+   drops below, greyed. Past items are never deleted. */
+function calDateLabel(iso){
+  const d = new Date(String(iso) + "T12:00:00");
+  return isNaN(d) ? String(iso) : d.toLocaleDateString("en-US", { weekday:"short", month:"short", day:"numeric" });
+}
+function renderCalendar(items){
+  const box = $("#cal-list"); if(!box) return;
+  const sorted = [...(items || [])].sort((a,b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  const now = new Date();
+  const t0 = now.getFullYear() + "-" + String(now.getMonth()+1).padStart(2,"0") + "-" + String(now.getDate()).padStart(2,"0");
+  const badges = {
+    planned: '<span class="badge soon">PLANNED 👀</span>',
+    locked: '<span class="badge new">LOCKED IN ✅</span>',
+    dropped: '<span class="badge gold">DROPPED 🎉</span>'
+  };
+  const card = it => `<article class="card${it.date < t0 ? " cal-past" : ""}" style="margin-bottom:14px">
+      <div>${badges[it.status] || badges.planned} <span class="badge">${calDateLabel(it.date)}</span></div>
+      <h3 style="margin:8px 0 4px">${it.title}</h3>
+      ${it.note ? `<p class="muted" style="margin:0">${it.note}</p>` : ""}
+    </article>`;
+  if(!sorted.length){
+    box.innerHTML = `<div class="card" style="text-align:center"><p style="font-weight:800;font-size:1.05rem;margin:0">nothin' locked in rn 👀 — when i'm cookin' up a drop, the plan lands here first</p></div>`;
+    return;
+  }
+  const upcoming = sorted.filter(it => it.date >= t0);
+  const past = sorted.filter(it => it.date < t0).reverse();
+  box.innerHTML =
+    (upcoming.length
+      ? `<h2 class="spray">🔜 comin' up</h2>` + upcoming.map(card).join("")
+      : `<div class="card" style="text-align:center;margin-bottom:14px"><p style="font-weight:800;margin:0">nothin' on deck rn 👀 — when i'm cookin' up a drop, the plan lands here first</p></div>`) +
+    (past.length ? `<h2 class="spray">🎉 already dropped</h2>` + past.map(card).join("") : "");
+}
+
 /* ---------- load data ---------- */
 Promise.all([
   fetch("data/catalog.json").then(r => r.json()).catch(() => null),
-  fetch("data/releases.json").then(r => r.json()).catch(() => null)
-]).then(([cat, rel]) => {
+  fetch("data/releases.json").then(r => r.json()).catch(() => null),
+  fetch("data/calendar.json").then(r => r.json()).catch(() => null)
+]).then(([cat, rel, cal]) => {
   if(cat && Array.isArray(cat.entries)){ CATALOG = cat.entries; BY_TITLE = new Map(CATALOG.map(e => [e.title, e])); }
   if(rel && Array.isArray(rel.releases)) RELEASES = rel.releases;
+  renderCalendar(cal && Array.isArray(cal.items) ? cal.items : []);
   renderVideos();
   routeFromHash();
 });
