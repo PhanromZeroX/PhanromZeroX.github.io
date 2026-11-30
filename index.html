@@ -21,7 +21,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik+Spray+Paint&family=Sedgwick+Ave+Display&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
-<script src="https://accounts.google.com/gsi/client" async></script>
 <style>
 :root{
   --ink:#0d0618; --deep:#1a0b2e; --deep2:#241040; --panel:#2a1450;
@@ -163,6 +162,12 @@ main{max-width:1180px; margin:0 auto; padding:18px 14px 90px}
 .btn:active{transform:translateY(3px); box-shadow:none}
 .btn.ghost{background:var(--panel); color:var(--paper)}
 .btn.pink{background:linear-gradient(92deg,var(--magenta),#ff7ad9)}
+.g-btn{display:inline-flex; align-items:center; justify-content:center; gap:12px; min-height:48px; min-width:min(320px,82vw);
+  padding:10px 24px; border:3px solid #000; border-radius:999px; background:#131314; color:#fff;
+  font-family:inherit; font-size:1rem; font-weight:800; cursor:pointer; box-shadow:var(--shadow-sm);
+  transition:transform .08s, box-shadow .08s}
+.g-btn:active{transform:translateY(3px); box-shadow:none}
+.g-btn svg{flex:0 0 auto; background:#fff; border-radius:50%; padding:3px; box-sizing:content-box}
 .badge{display:inline-block; padding:2px 10px; border:2.5px solid #000; border-radius:999px; font-size:.72rem; font-weight:900;
   letter-spacing:.06em; background:var(--gold); color:#0d0618; transform:rotate(-5deg)}
 .badge.new{background:var(--green)}
@@ -976,7 +981,7 @@ if(matchMedia("(prefers-reduced-motion: reduce)").matches) window.__pzHideLoad()
     <div class="checker" style="border-radius:8px;margin-bottom:12px"></div>
     <h2 class="spray" style="transform:rotate(-2deg)">SIGN IN 👑</h2>
     <div id="login-main">
-      <div id="google-btn" style="margin:12px 0 0;display:flex;justify-content:center;min-height:44px"></div>
+      <div id="google-btn" style="margin:12px 0 0;display:flex;justify-content:center;min-height:44px"><button class="g-btn" id="google-signin" type="button"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>Sign in with Google</button></div>
       <p style="margin:12px 0 0;text-align:center"><button id="login-device-toggle" style="background:none;border:0;color:var(--muted);font-weight:800;font-family:inherit;font-size:.92rem;cursor:pointer;text-decoration:underline">no Google? continue on this device instead</button></p>
       <div id="login-device" style="display:none;margin-top:10px">
         <form class="login-form" id="login-device-form">
@@ -1357,50 +1362,67 @@ function fanSignIn(via, profile){
   if(isOwner){ toast("👑 welcome back, boss — Desk's unlocked"); return; }
   toast(via === "google" ? "✅ signed in with Google — yo " + nm + "!!" : "👋 ur in on this device, " + nm + "!!");
 }
-/* real Google sign-in: Google Identity Services, ID-token flow. The ID
-   token is decoded right here in the browser (there is no backend to
-   verify it server-side), then name/email/picture feed the same local
-   sign-in path as the device fallback. GIS is initialized ONCE, at page
-   load, so the button is already sitting in the sheet when it opens —
-   no blank hole, no pop-in. If the GIS script is blocked or offline,
-   the slot shows a fallback line instead of staying silently empty,
-   and the device fallback keeps working. */
+/* real Google sign-in: TOP-LEVEL REDIRECT flow (OAuth 2.0 implicit,
+   response_type=id_token). The old GIS popup flow delivered the credential
+   back to this tab through postMessage machinery — on Chrome Android the
+   account chooser opens as a separate tab, and if the browser froze or
+   discarded this backgrounded tab, the callback simply never fired and the
+   visitor stayed signed out with no error anywhere. The redirect flow has
+   no popup, no postMessage and no third-party-cookie dependence: the whole
+   page navigates to Google, and Google returns to
+   https://phanromzerox.github.io/ with the ID token in the URL hash. The
+   token is decoded right here in the browser (there is no backend to verify
+   it server-side), then name/email/picture feed the same local sign-in
+   path as the device fallback. A random nonce is stored in sessionStorage
+   before leaving and checked against the token on return. */
 const GOOGLE_CLIENT_ID = "995243407892-7sqbv89asmb3qpslkue81gttcpckhvoq.apps.googleusercontent.com";
-let gBtnRendered = false, gTries = 0, gFallbackShown = false;
-function googleBtnFallback(){
-  if(gBtnRendered || gFallbackShown) return;
-  gFallbackShown = true;
-  const el = $("#google-btn");
-  if(el) el.innerHTML = '<p class="small muted" style="margin:0;text-align:center">Google\'s button couldn\'t load — the device sign-in below still works 👀</p>';
+function pzDecodeJwt(tok){
+  const part = (tok || "").split(".")[1];
+  if(!part) return null;
+  const b64 = part.replace(/-/g, "+").replace(/_/g, "/");
+  const json = decodeURIComponent(atob(b64).split("").map(c => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2)).join(""));
+  return JSON.parse(json);
 }
-function onGoogleCredential(resp){
+$("#google-signin").addEventListener("click", () => {
+  let nonce = "";
   try{
-    const part = (resp && resp.credential ? resp.credential : "").split(".")[1];
-    if(!part) return;
-    const b64 = part.replace(/-/g, "+").replace(/_/g, "/");
-    const json = decodeURIComponent(atob(b64).split("").map(c => "%" + ("00" + c.charCodeAt(0)).toString(16)).join(""));
-    const p = JSON.parse(json);
-    fanSignIn("google", { name: p.name || "", email: p.email || "", picture: p.picture || "" });
-  }catch(e){ toast("Google sign-in hiccup — try the device way 👀"); }
-}
-function renderGoogleButton(){
-  if(gBtnRendered) return;
-  const el = $("#google-btn");
-  if(!el) return;
-  if(!(window.google && google.accounts && google.accounts.id)){
-    if(gTries++ < 20) setTimeout(renderGoogleButton, 250);
-    else googleBtnFallback();
-    return;
-  }
+    const a = new Uint8Array(16); crypto.getRandomValues(a);
+    nonce = [...a].map(b => b.toString(16).padStart(2, "0")).join("");
+  }catch(e){ nonce = String(Date.now()) + Math.random().toString(36).slice(2); }
+  try{ sessionStorage.setItem("pz613-gnonce", nonce); }catch(e){}
+  const q = new URLSearchParams({
+    client_id: GOOGLE_CLIENT_ID,
+    redirect_uri: "https://phanromzerox.github.io/",
+    response_type: "id_token",
+    scope: "openid email profile",
+    nonce: nonce
+  });
+  location.href = "https://accounts.google.com/o/oauth2/v2/auth?" + q.toString();
+});
+/* Return path: runs on every page load, BEFORE the welcome-popup logic
+   below. If this load is a return from Google, pzAuthReturn suppresses
+   that visit's welcome / welcome-back popups (he's mid-sign-in, not a
+   fresh visitor). Any failure — no token, bad token, nonce mismatch —
+   fails quietly back to the signed-out state. */
+let pzAuthReturn = false;
+(function handleGoogleReturn(){
+  const h = location.hash || "";
+  if(!h.includes("id_token=") && !h.includes("error=")) return;
+  pzAuthReturn = true;
   try{
-    google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: onGoogleCredential });
-    const w = Math.min(400, Math.max(200, el.clientWidth || 320));
-    el.innerHTML = "";
-    google.accounts.id.renderButton(el, { theme: "filled_black", size: "large", text: "signin_with", shape: "pill", width: w });
-    gBtnRendered = true;
-  }catch(e){ googleBtnFallback(); }
-}
-renderGoogleButton();
+    const params = new URLSearchParams(h.slice(1));
+    const tok = params.get("id_token");
+    let expected = null;
+    try{ expected = sessionStorage.getItem("pz613-gnonce"); sessionStorage.removeItem("pz613-gnonce"); }catch(e){}
+    if(tok && expected){
+      const p = pzDecodeJwt(tok);
+      if(p && p.nonce === expected){
+        fanSignIn("google", { name: p.name || "", email: p.email || "", picture: p.picture || "" });
+      }
+    }
+  }catch(e){ /* fail quietly: stay signed out */ }
+  try{ history.replaceState(null, "", location.pathname + location.search); }catch(e){}
+})();
 /* quiet secondary door: on-device sign-in. The name/email inputs stay
    tucked away until asked for — Google is the sheet's one main action. */
 $("#login-device-toggle").addEventListener("click", () => {
@@ -1417,7 +1439,6 @@ $("#login-device-form").addEventListener("submit", e => {
 });
 $("#sign-out").addEventListener("click", () => {
   store.del("pz613-visitor"); applyAuthUI();
-  try{ if(window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect(); }catch(e){}
   if($("#page-desk").classList.contains("active")) goto("home");
   toast("signed out — Desk's locked again 🔒");
 });
@@ -1433,7 +1454,10 @@ applyAuthUI();
    at page load, before the popup appeared). Welcome Back lives in the
    else branch, so it can never fire on the same visit as the welcome. */
 const pzWasSeen = store.get("pz613-seen-v2", false);
-if(!pzWasSeen){
+if(pzAuthReturn){
+  /* just returned from Google sign-in — no welcome popups this visit */
+}
+else if(!pzWasSeen){
   setTimeout(() => { openPop("welcome-pop"); store.set("pz613-seen-v2", true); }, 1300);
 }
 else {
