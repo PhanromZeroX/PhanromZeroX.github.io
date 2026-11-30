@@ -21,6 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik+Spray+Paint&family=Sedgwick+Ave+Display&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<script src="https://accounts.google.com/gsi/client" async></script>
 <style>
 :root{
   --ink:#0d0618; --deep:#1a0b2e; --deep2:#241040; --panel:#2a1450;
@@ -961,7 +962,7 @@ if(matchMedia("(prefers-reduced-motion: reduce)").matches) window.__pzHideLoad()
         <input type="text" id="login-name" placeholder="ur name" aria-label="Your name" autocomplete="name">
         <input type="email" id="login-email" placeholder="ur email" aria-label="Your email" autocomplete="email" style="margin-top:8px">
       </form>
-      <p style="margin:12px 0 0"><button class="btn" id="login-google" style="width:100%;justify-content:center">Sign in with Google</button></p>
+      <div id="google-btn" style="margin:12px 0 0;display:flex;justify-content:center"></div>
       <p style="margin:8px 0 0"><button class="btn ghost" id="login-email-btn" style="width:100%;justify-content:center">email me a sign-in link</button></p>
     </div>
     <div id="login-state" style="display:none;text-align:center">
@@ -1287,21 +1288,55 @@ $$(".ping-form").forEach(f => f.addEventListener("submit", e => {
 /* visitor login popup: Google path + email-link path; owner is recognized
    from the sign-in email itself (no separate owner button) */
 const OWNER_EMAIL = "kareamphillips@gmail.com";
-$("#login-btn").addEventListener("click", () => { applyAuthUI(); openPop("login-pop"); });
-$("#desk-signin").addEventListener("click", () => { applyAuthUI(); openPop("login-pop"); });
-function fanSignIn(via){
-  const name = $("#login-name").value.trim(), email = $("#login-email").value.trim();
+$("#login-btn").addEventListener("click", () => { applyAuthUI(); openPop("login-pop"); requestAnimationFrame(renderGoogleButton); });
+$("#desk-signin").addEventListener("click", () => { applyAuthUI(); openPop("login-pop"); requestAnimationFrame(renderGoogleButton); });
+function fanSignIn(via, profile){
+  const name = profile ? (profile.name || "") : $("#login-name").value.trim();
+  const email = profile ? (profile.email || "") : $("#login-email").value.trim();
   const nm = name || (email ? email.split("@")[0] : "");
   if(!nm){ toast("drop ur name first 👀"); return; }
   const v = getVisitor() || {};
   const effEmail = email || v.email || "";
   const isOwner = effEmail.trim().toLowerCase() === OWNER_EMAIL;
-  setVisitor({ ...v, name: nm, email: effEmail, admin: isOwner });
+  const rec = { ...v, name: nm, email: effEmail, admin: isOwner };
+  if(profile && profile.picture) rec.picture = profile.picture;
+  setVisitor(rec);
   applyAuthUI();
   if(isOwner){ toast("👑 welcome back, boss — Desk's unlocked"); return; }
   toast(via === "google" ? "✅ signed in with Google — yo " + nm + "!!" : "📬 link's on its way — ur in on this device, " + nm + "!!");
 }
-$("#login-google").addEventListener("click", () => fanSignIn("google"));
+/* real Google sign-in: Google Identity Services, ID-token flow. The ID
+   token is decoded right here in the browser (there is no backend to
+   verify it server-side), then name/email/picture feed the same local
+   sign-in path as the form. If the GIS script is blocked or offline,
+   the popup still opens and the email paths keep working. */
+const GOOGLE_CLIENT_ID = "995243407892-7sqbv89asmb3qpslkue81gttcpckhvoq.apps.googleusercontent.com";
+let gBtnRendered = false, gTries = 0;
+function onGoogleCredential(resp){
+  try{
+    const part = (resp && resp.credential ? resp.credential : "").split(".")[1];
+    if(!part) return;
+    const b64 = part.replace(/-/g, "+").replace(/_/g, "/");
+    const json = decodeURIComponent(atob(b64).split("").map(c => "%" + ("00" + c.charCodeAt(0)).toString(16)).join(""));
+    const p = JSON.parse(json);
+    fanSignIn("google", { name: p.name || "", email: p.email || "", picture: p.picture || "" });
+  }catch(e){ toast("Google sign-in hiccup — try the email way 👀"); }
+}
+function renderGoogleButton(){
+  if(gBtnRendered) return;
+  const el = $("#google-btn");
+  if(!el) return;
+  if(!(window.google && google.accounts && google.accounts.id)){
+    if(gTries++ < 20) setTimeout(renderGoogleButton, 250);
+    return;
+  }
+  try{
+    google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: onGoogleCredential });
+    const w = Math.min(400, Math.max(200, el.clientWidth || 320));
+    google.accounts.id.renderButton(el, { theme: "outline", size: "large", text: "signin_with", shape: "pill", width: w });
+    gBtnRendered = true;
+  }catch(e){}
+}
 $("#login-email-btn").addEventListener("click", () => {
   const email = $("#login-email").value.trim();
   if(!email || !email.includes("@")){ toast("drop a real email for the link 👀"); return; }
@@ -1309,6 +1344,7 @@ $("#login-email-btn").addEventListener("click", () => {
 });
 $("#sign-out").addEventListener("click", () => {
   store.del("pz613-visitor"); applyAuthUI();
+  try{ if(window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect(); }catch(e){}
   if($("#page-desk").classList.contains("active")) goto("home");
   toast("signed out — Desk's locked again 🔒");
 });
