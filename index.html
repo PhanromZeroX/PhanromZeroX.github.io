@@ -44,11 +44,11 @@ html{scroll-behavior:smooth; overscroll-behavior:none; scrollbar-width:thin; scr
 ::-webkit-scrollbar-track{background:#170b2c}
 ::-webkit-scrollbar-thumb{background:#7b3dff; border-radius:999px; border:2px solid #170b2c}
 ::-webkit-scrollbar-thumb:hover{background:#a855ff}
-/* in-page jumps land below the sticky header, never hidden under it */
+/* in-page jumps land below the sticky nav, never hidden under it */
 .page, .page h1, .page h2, .page h3{scroll-margin-top:150px}
 body{
   margin:0; background:var(--deep); color:var(--paper);
-  font-family:"Nunito",system-ui,sans-serif; overflow-x:hidden;
+  font-family:"Nunito",system-ui,sans-serif; overflow-x:hidden; overflow-x:clip;
   background-image:
     radial-gradient(900px 480px at 12% -6%, rgba(46,168,255,.20), transparent 60%),
     radial-gradient(900px 520px at 88% 4%, rgba(176,0,255,.22), transparent 60%),
@@ -78,8 +78,7 @@ body.no-motion #bgwall .doodle{animation:none}
 }
 
 /* ---------- header ---------- */
-header.site{position:sticky; top:0; z-index:50; background:rgba(20,9,40,.92); backdrop-filter:blur(8px);
-  border-bottom:4px solid #000; box-shadow:0 4px 0 rgba(176,0,255,.35)}
+header.site{position:relative; z-index:50; background:rgba(20,9,40,.92); backdrop-filter:blur(8px)}
 .checker{height:12px; background:repeating-conic-gradient(#0d0618 0% 25%, #f6efff 0% 50%) 0 0/24px 24px; border-bottom:3px solid #000}
 .xmas-lights{display:none; gap:14px; justify-content:center; padding:4px 0 0}
 body.seasonal .xmas-lights{display:flex}
@@ -106,8 +105,16 @@ body.seasonal .xmas-lights{display:flex}
   padding:8px; border-radius:10px; font-weight:800}
 .sr-row:hover{background:rgba(176,0,255,.18)}
 .sr-row small{display:block; color:var(--muted); font-weight:700}
-nav.tabs{display:flex; flex-wrap:wrap; justify-content:center; gap:8px; padding:10px 14px 14px; max-width:1180px; margin:0 auto}
+nav.tabs{position:sticky; top:0; z-index:50; display:flex; flex-wrap:wrap; justify-content:center; gap:8px;
+  padding:10px 14px 14px; background:rgba(20,9,40,.95); backdrop-filter:blur(8px);
+  border-bottom:4px solid #000; box-shadow:0 4px 0 rgba(176,0,255,.35)}
 nav.tabs::-webkit-scrollbar{display:none}
+/* phone: once the bar is stuck it compacts to one swipeable row so it
+   doesn't eat the screen; at rest (top of page) it wraps like always */
+@media(max-width:640px){
+  nav.tabs.is-stuck{flex-wrap:nowrap; justify-content:flex-start; overflow-x:auto; padding:8px 10px;
+    -webkit-overflow-scrolling:touch; scrollbar-width:none}
+}
 .tab{flex:0 0 auto; border:3px solid #000; background:var(--deep2); color:var(--paper); font-weight:900; padding:9px 16px;
   border-radius:999px; box-shadow:var(--shadow-sm); transition:transform .08s, box-shadow .08s; font-size:.95rem}
 .tab:active{transform:translateY(3px); box-shadow:none}
@@ -335,21 +342,22 @@ if(matchMedia("(prefers-reduced-motion: reduce)").matches) window.__pzHideLoad()
       <span id="login-btn-initial" aria-hidden="true" style="display:none;width:30px;height:30px;border-radius:50%;background:var(--grad);color:#fff;font-weight:900;place-items:center;font-size:.95rem">?</span>
     </button>
   </div>
-  <nav class="tabs" id="tabs" aria-label="Pages">
-    <button class="tab active" data-goto="home">🏠 Home</button>
-    <button class="tab" data-goto="videos">🎬 Videos</button>
-    <button class="tab" data-goto="feed">📣 Feed</button>
-    <button class="tab" data-goto="calendar">📅 Calendar</button>
-    <button class="tab" data-goto="devlog">🛠️ Dev Log</button>
-    <button class="tab" data-goto="community">💬 Community</button>
-    <button class="tab" data-goto="wall">🎨 Graffiti Wall</button>
-    <button class="tab" data-goto="resources">📦 Resources</button>
-    <button class="tab" data-goto="about">👻 About</button>
-    <button class="tab" data-goto="socials">🔗 Socials</button>
-    <button class="tab" data-goto="rules">📜 Credits &amp; Rules</button>
-    <button class="tab" data-goto="desk" id="desk-tab" style="display:none">👑 My Desk</button>
-  </nav>
 </header>
+<div id="nav-sentinel" aria-hidden="true" style="height:1px"></div>
+<nav class="tabs" id="tabs" aria-label="Pages">
+  <button class="tab active" data-goto="home">🏠 Home</button>
+  <button class="tab" data-goto="videos">🎬 Videos</button>
+  <button class="tab" data-goto="feed">📣 Feed</button>
+  <button class="tab" data-goto="calendar">📅 Calendar</button>
+  <button class="tab" data-goto="devlog">🛠️ Dev Log</button>
+  <button class="tab" data-goto="community">💬 Community</button>
+  <button class="tab" data-goto="wall">🎨 Graffiti Wall</button>
+  <button class="tab" data-goto="resources">📦 Resources</button>
+  <button class="tab" data-goto="about">👻 About</button>
+  <button class="tab" data-goto="socials">🔗 Socials</button>
+  <button class="tab" data-goto="rules">📜 Credits &amp; Rules</button>
+  <button class="tab" data-goto="desk" id="desk-tab" style="display:none">👑 My Desk</button>
+</nav>
 
 <main id="main">
 <!-- ================= HOME ================= -->
@@ -1191,6 +1199,23 @@ toTopBtn.addEventListener("click", () => {
   const calm = reduced || document.body.classList.contains("no-motion");
   window.scrollTo({ top: 0, behavior: calm ? "instant" : "smooth" });
 });
+
+/* ---------- sticky nav: the pill bar lives outside the header and sticks
+   to the top of the screen on its own (CSS position:sticky). A 1px sentinel
+   sits where the bar naturally rests; when it scrolls off the top, the bar
+   is stuck, and on phones it compacts into one swipeable row (.is-stuck). */
+const tabsEl = $("#tabs"), navSentinel = $("#nav-sentinel");
+if(tabsEl && navSentinel && "IntersectionObserver" in window){
+  new IntersectionObserver(es => {
+    const e = es[0];
+    const stuck = !e.isIntersecting && e.boundingClientRect.top < 0;
+    tabsEl.classList.toggle("is-stuck", stuck);
+    if(stuck){
+      const act = tabsEl.querySelector(".tab.active");
+      if(act) tabsEl.scrollTo({ left: Math.max(0, act.offsetLeft - 12) });
+    }
+  }, { threshold: 0 }).observe(navSentinel);
+}
 
 /* ---------- catalog + suggestions ---------- */
 let CATALOG = [], BY_TITLE = new Map();
