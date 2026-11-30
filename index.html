@@ -851,13 +851,42 @@ if(matchMedia("(prefers-reduced-motion: reduce)").matches) window.__pzHideLoad()
   </div>
 </section>
 
-<!-- ================= DESK GATE ================= -->
+<!-- ================= DESK ================= -->
 <section class="page" id="page-desk">
-  <div class="card" style="text-align:center;max-width:560px;margin:40px auto">
-    <img src="assets/sleepy-chibi-phantom.webp" alt="Sleepy chibi Phantom" style="width:220px;border-radius:18px;border:3px solid #000">
-    <h2 class="spray">nothing to see here 👀</h2>
-    <p class="muted" style="font-weight:700">My Desk — my private posting desk — doesn't exist for anybody but Phantom. No tab, no link, no trace. If you're Phantom: owner sign-in wiring lands with the launch setup.</p>
-    <p style="margin-bottom:0"><button class="btn pink" id="desk-signin">sign in</button> <button class="btn" data-goto="home">← back home</button></p>
+  <!-- cover: all a non-owner ever sees here (direct #desk visits only —
+       the Desk has no tab, no link, no trace for anybody but Phantom) -->
+  <div id="desk-cover">
+    <div class="card" style="text-align:center;max-width:560px;margin:40px auto">
+      <img src="assets/sleepy-chibi-phantom.webp" alt="Sleepy chibi Phantom" style="width:220px;border-radius:18px;border:3px solid #000">
+      <h2 class="spray">nothing to see here 👀</h2>
+      <p class="muted" style="font-weight:700">My Desk — my private posting desk — doesn't exist for anybody but Phantom. No tab, no link, no trace. nothin' personal… actually nah, it's VERY personal 😴</p>
+      <p style="margin-bottom:0"><button class="btn pink" id="desk-signin">sign in</button> <button class="btn" data-goto="home">← back home</button></p>
+    </div>
+  </div>
+  <!-- the real desk: applyAuthUI() only ever shows this to the boss (admin) -->
+  <div id="desk-main" style="display:none">
+    <h1 class="spray">the desk 👑</h1>
+    <p class="muted" style="font-weight:700">welcome back, boss 😎 ur private control room — everything folks send u lands in these inboxes.</p>
+    <div class="grid c2">
+      <div class="card">
+        <h3 style="margin-top:0">📥 the inboxes</h3>
+        <p class="small muted">every form on the site drops its answers in one of these. tap one to see what came in:</p>
+        <p><a class="btn" href="https://docs.google.com/forms/d/1J-2VEJ7URb5-PAOKvxbCdZGX2A69GSfPV8lHSMKoAT8/edit#responses" target="_blank" rel="noopener">📦 asset requests ↗</a></p>
+        <p><a class="btn" href="https://docs.google.com/forms/d/1LKKroHR5EfkjMiAceUs__9vdNNLluPrj5zB3rZavi4A/edit#responses" target="_blank" rel="noopener">💬 feedback &amp; questions ↗</a></p>
+        <p><a class="btn" href="https://docs.google.com/forms/d/1q5YOKHO-bXszTsgr3HFE96aBKg75BkvPVKcXjZX3iMg/edit#responses" target="_blank" rel="noopener">🤝 collab requests ↗</a></p>
+        <p style="margin-bottom:0"><a class="btn" href="https://docs.google.com/forms/d/1agwmtMsNSw7FVt7qqoz-UcHp9lbDL4gGc3ZP4nlwf1U/edit#responses" target="_blank" rel="noopener">🔔 ping signups ↗</a></p>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">⚡ quick jumps</h3>
+        <p class="small muted">the two places that run the whole operation:</p>
+        <p><a class="btn" href="https://github.com/PhanromZeroX/PhanromZeroX.github.io" target="_blank" rel="noopener">🗂️ site files ↗</a></p>
+        <p style="margin-bottom:0"><a class="btn" href="https://www.youtube.com/@phantom_zero613" target="_blank" rel="noopener">📺 ur channel ↗</a></p>
+      </div>
+    </div>
+    <div class="card flat" style="margin-top:16px">
+      <h3 style="margin-top:0">✍️ posting stuff</h3>
+      <p class="small muted" style="margin-bottom:0">new Feed posts + site updates go through Toko for now — just say the word and it gets done 💬 the desk is ur inbox + control room; the posting tools move in later 🛠️</p>
+    </div>
   </div>
 </section>
 
@@ -1308,6 +1337,11 @@ function applyAuthUI(){
   const v = getVisitor(), admin = !!(v && v.admin);
   $("#admin-tag").style.display = admin ? "" : "none";
   $("#desk-tab").style.display = admin ? "" : "none";
+  /* the Desk page itself flips on this same signal: the boss gets the real
+     desk, everybody else gets the cover — instantly on sign-in/sign-out,
+     no reload, same as the header */
+  const dCover = $("#desk-cover"), dMain = $("#desk-main");
+  if(dCover && dMain){ dCover.style.display = admin ? "none" : ""; dMain.style.display = admin ? "" : "none"; }
   /* header button shows who's in: Google picture, else an initial disc,
      else the generic person icon — signed-in state visible at a glance */
   const pic = $("#login-btn-avatar"), ini = $("#login-btn-initial"), ico = $("#login-btn-icon");
