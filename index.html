@@ -40,6 +40,8 @@ html{scroll-behavior:smooth; overscroll-behavior:none; scrollbar-width:thin; scr
 ::-webkit-scrollbar-track{background:#170b2c}
 ::-webkit-scrollbar-thumb{background:#7b3dff; border-radius:999px; border:2px solid #170b2c}
 ::-webkit-scrollbar-thumb:hover{background:#a855ff}
+/* in-page jumps land below the sticky header, never hidden under it */
+.page, .page h1, .page h2, .page h3{scroll-margin-top:150px}
 body{
   margin:0; background:var(--deep); color:var(--paper);
   font-family:"Nunito",system-ui,sans-serif; overflow-x:hidden;
@@ -247,6 +249,12 @@ label{font-weight:900; font-size:.85rem; display:block; margin:10px 0 4px}
 
 /* chibi companion */
 #chibi{position:fixed; right:10px; bottom:10px; z-index:70; width:104px; background:none; border:0; padding:0}
+/* back-to-top: bottom-LEFT (the chibi owns bottom-right), graffiti gradient,
+   fades in only after a real scroll down */
+#to-top{position:fixed; left:10px; bottom:10px; z-index:70; width:48px; height:48px; border-radius:50%; border:3px solid #000;
+  background:var(--grad); color:#fff; font-size:1.3rem; font-weight:900; line-height:1; box-shadow:var(--shadow-sm);
+  transform:rotate(-4deg) translateY(12px); opacity:0; pointer-events:none; transition:opacity .25s, transform .25s}
+#to-top.show{opacity:1; pointer-events:auto; transform:rotate(-4deg)}
 #chibi video,#chibi img{width:100%; border-radius:16px; filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
 @media(max-width:560px){#chibi{width:84px}}
 
@@ -872,6 +880,7 @@ if(matchMedia("(prefers-reduced-motion: reduce)").matches) window.__pzHideLoad()
 </footer>
 
 <!-- chibi companion -->
+<button id="to-top" aria-label="Back to top">↑</button>
 <button id="chibi" aria-label="Chibi Phantom — tap to say hi">
   <video id="chibi-vid" src="assets/chibi-phantom-idle-loop.mp4" autoplay muted loop playsinline></video>
   <img id="chibi-xmas" src="assets/christmas-chibi-phantom.webp" alt="" style="display:none">
@@ -1002,6 +1011,7 @@ const store = {
 function toast(msg){ const t = $("#toast"); t.textContent = msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"), 2600); }
 
 /* ---------- routing ---------- */
+try{ history.scrollRestoration = "manual"; }catch(e){}
 const PAGES = ["home","videos","feed","devlog","community","wall","resources","about","socials","rules","notifications","desk","lost"];
 let pzBooted = false;
 function goto(page){
@@ -1114,6 +1124,16 @@ $("#chibi").addEventListener("click", () => {
   chibiVid.onended = () => { chibiVid.src = "assets/chibi-phantom-idle-loop.mp4"; chibiVid.loop = true; chibiVid.play().catch(()=>{}); };
 });
 if(reduced){ chibiVid.removeAttribute("autoplay"); chibiVid.pause(); }
+
+/* ---------- back-to-top (bottom-left; the chibi owns bottom-right) ---------- */
+const toTopBtn = $("#to-top");
+function pzTopVis(){ toTopBtn.classList.toggle("show", window.scrollY > 600); }
+window.addEventListener("scroll", pzTopVis, { passive: true });
+pzTopVis();
+toTopBtn.addEventListener("click", () => {
+  const calm = reduced || document.body.classList.contains("no-motion");
+  window.scrollTo({ top: 0, behavior: calm ? "instant" : "smooth" });
+});
 
 /* ---------- catalog + suggestions ---------- */
 let CATALOG = [], BY_TITLE = new Map();
