@@ -34,7 +34,12 @@
   --radius:18px;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth; overscroll-behavior:none; scrollbar-width:thin; scrollbar-color:#a855ff #170b2c}
+/* desktop scrollbar in the site's colors (thin, purple) instead of the default OS bar */
+::-webkit-scrollbar{width:10px; height:10px}
+::-webkit-scrollbar-track{background:#170b2c}
+::-webkit-scrollbar-thumb{background:#7b3dff; border-radius:999px; border:2px solid #170b2c}
+::-webkit-scrollbar-thumb:hover{background:#a855ff}
 body{
   margin:0; background:var(--deep); color:var(--paper);
   font-family:"Nunito",system-ui,sans-serif; overflow-x:hidden;
@@ -229,7 +234,8 @@ label{font-weight:900; font-size:.85rem; display:block; margin:10px 0 4px}
 .overlay{position:fixed; inset:0; background:rgba(10,4,22,.72); display:none; place-items:center; z-index:90; padding:16px}
 .overlay.open{display:grid}
 .sheet{background:linear-gradient(180deg,#311763,#22103f); border:4px solid #000; border-radius:24px; box-shadow:0 10px 0 rgba(0,0,0,.5);
-  max-width:520px; width:100%; max-height:88vh; overflow:auto; padding:20px; animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
+  max-width:520px; width:100%; max-height:88vh; overflow:auto; padding:20px; animation:pop .35s cubic-bezier(.2,1.6,.4,1);
+  -webkit-overflow-scrolling:touch; overscroll-behavior:contain}
 @keyframes pop{from{transform:scale(.85) translateY(24px); opacity:0}to{transform:none; opacity:1}}
 .sheet.wide{max-width:760px}
 .x{float:right; border:3px solid #000; background:var(--red); color:#fff; width:38px; height:38px; border-radius:12px; font-weight:900; box-shadow:var(--shadow-sm)}
@@ -304,7 +310,9 @@ if(matchMedia("(prefers-reduced-motion: reduce)").matches) window.__pzHideLoad()
       <span class="dot" id="bell-dot"></span>
     </button>
     <button class="icon-btn" id="login-btn" aria-label="Sign in">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-5.5 8-5.5s6.5 1.5 8 5.5"/></svg>
+      <svg id="login-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-5.5 8-5.5s6.5 1.5 8 5.5"/></svg>
+      <img id="login-btn-avatar" alt="" style="display:none;width:30px;height:30px;border-radius:50%;object-fit:cover">
+      <span id="login-btn-initial" aria-hidden="true" style="display:none;width:30px;height:30px;border-radius:50%;background:var(--grad);color:#fff;font-weight:900;place-items:center;font-size:.95rem">?</span>
     </button>
   </div>
   <nav class="tabs" id="tabs" aria-label="Pages">
@@ -951,21 +959,27 @@ if(matchMedia("(prefers-reduced-motion: reduce)").matches) window.__pzHideLoad()
   </div>
 </div>
 
-<!-- visitor login popup -->
+<!-- visitor login popup: Google is the one door; a quiet on-device
+     fallback sits underneath it (no email is ever sent) -->
 <div class="overlay" id="login-pop" role="dialog" aria-modal="true" aria-label="Sign in">
-  <div class="sheet">
-    <button class="x" data-close="login-pop">✕</button>
+  <div class="sheet" id="login-sheet" tabindex="-1">
+    <button class="x" data-close="login-pop" aria-label="Close">✕</button>
     <div class="checker" style="border-radius:8px;margin-bottom:12px"></div>
     <h2 class="spray" style="transform:rotate(-2deg)">SIGN IN 👑</h2>
     <div id="login-main">
-      <form class="login-form" novalidate onsubmit="return false">
-        <input type="text" id="login-name" placeholder="ur name" aria-label="Your name" autocomplete="name">
-        <input type="email" id="login-email" placeholder="ur email" aria-label="Your email" autocomplete="email" style="margin-top:8px">
-      </form>
-      <div id="google-btn" style="margin:12px 0 0;display:flex;justify-content:center"></div>
-      <p style="margin:8px 0 0"><button class="btn ghost" id="login-email-btn" style="width:100%;justify-content:center">email me a sign-in link</button></p>
+      <div id="google-btn" style="margin:12px 0 0;display:flex;justify-content:center;min-height:44px"></div>
+      <p style="margin:12px 0 0;text-align:center"><button id="login-device-toggle" style="background:none;border:0;color:var(--muted);font-weight:800;font-family:inherit;font-size:.92rem;cursor:pointer;text-decoration:underline">no Google? continue on this device instead</button></p>
+      <div id="login-device" style="display:none;margin-top:10px">
+        <form class="login-form" id="login-device-form">
+          <input type="text" id="login-name" placeholder="ur name" aria-label="Your name" autocomplete="name">
+          <input type="email" id="login-email" placeholder="ur email" aria-label="Your email" autocomplete="email" style="margin-top:8px">
+          <p style="margin:8px 0 0"><button class="btn ghost" type="submit" style="width:100%;justify-content:center">continue on this device</button></p>
+        </form>
+        <p class="small muted" style="margin:6px 0 0;text-align:center">no email gets sent — this just remembers u on this device only</p>
+      </div>
     </div>
     <div id="login-state" style="display:none;text-align:center">
+      <img id="login-avatar" alt="" style="display:none;width:72px;height:72px;border-radius:50%;border:3px solid #000;object-fit:cover;margin:0 auto 8px">
       <p style="font-weight:800">signed in as <span id="login-as">friend</span> <span class="badge gold" id="login-admin-badge" style="display:none">PHANTOM ★ ADMIN</span></p>
       <p style="margin-bottom:0"><button class="btn ghost" id="sign-out">sign out</button> <button class="btn" data-close="login-pop">done</button></p>
     </div>
@@ -1003,15 +1017,18 @@ document.addEventListener("click", e => {
   const g = e.target.closest("[data-goto]");
   if(g){ goto(g.dataset.goto); }
   const c = e.target.closest("[data-close]");
-  if(c){ $("#"+c.dataset.close).classList.remove("open"); if(c.dataset.close==="bench-pop"){ const v=$("#bench-vid"); v.pause(); } }
+  if(c){ $("#"+c.dataset.close).classList.remove("open"); if(c.dataset.close==="bench-pop"){ const v=$("#bench-vid"); v.pause(); } pzUnlockScroll(); }
 });
 function routeFromHash(){ const h = location.hash.replace("#",""); if(h) goto(h); }
 window.addEventListener("hashchange", routeFromHash);
 
 /* ---------- overlays ---------- */
 function openPop(id){ $("#"+id).classList.add("open"); }
-$$(".overlay").forEach(o => o.addEventListener("click", e => { if(e.target === o){ o.classList.remove("open"); const v=$("#bench-vid"); if(v) v.pause(); } }));
-document.addEventListener("keydown", e => { if(e.key === "Escape"){ $$(".overlay.open").forEach(o => o.classList.remove("open")); const v = $("#bench-vid"); if(v) v.pause(); } });
+/* the sign-in sheet locks background scroll while open; closing the last
+   open overlay (any close path) restores it */
+function pzUnlockScroll(){ if(!document.querySelector(".overlay.open")) document.body.style.overflow = ""; }
+$$(".overlay").forEach(o => o.addEventListener("click", e => { if(e.target === o){ o.classList.remove("open"); const v=$("#bench-vid"); if(v) v.pause(); pzUnlockScroll(); } }));
+document.addEventListener("keydown", e => { if(e.key === "Escape"){ $$(".overlay.open").forEach(o => o.classList.remove("open")); const v = $("#bench-vid"); if(v) v.pause(); pzUnlockScroll(); } });
 $("#bell-btn").addEventListener("click", () => { openPop("bell-pop"); $("#bell-dot").style.display = "none"; });
 
 /* ---------- christmas lights ---------- */
@@ -1067,7 +1084,7 @@ function applySeason(){
    → start calmed; (3) sustained low frame rate (<~30fps across two ~2.5s
    windows) → step the animation down automatically; (4) tab hidden → snow
    pauses (visibility handler below) and CSS/rAF motion halts with the tab. */
-function setCalm(on){ document.body.classList.toggle("no-motion", on); if(on) snow.stop(); }
+function setCalm(on){ document.body.classList.toggle("no-motion", on); document.documentElement.style.scrollBehavior = on ? "auto" : ""; if(on) snow.stop(); }
 if(reduced) setCalm(true);
 else if((navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2)) setCalm(true);
 else {
@@ -1266,9 +1283,18 @@ function applyAuthUI(){
   const v = getVisitor(), admin = !!(v && v.admin);
   $("#admin-tag").style.display = admin ? "" : "none";
   $("#desk-tab").style.display = admin ? "" : "none";
+  /* header button shows who's in: Google picture, else an initial disc,
+     else the generic person icon — signed-in state visible at a glance */
+  const pic = $("#login-btn-avatar"), ini = $("#login-btn-initial"), ico = $("#login-btn-icon");
+  if(v && v.picture){ pic.src = v.picture; pic.style.display = ""; ini.style.display = "none"; ico.style.display = "none"; }
+  else if(v){ pic.style.display = "none"; ini.textContent = (v.name || "?").trim().charAt(0).toUpperCase() || "?"; ini.style.display = "grid"; ico.style.display = "none"; }
+  else { pic.style.display = "none"; ini.style.display = "none"; ico.style.display = ""; }
+  $("#login-btn").setAttribute("aria-label", v ? "Account — signed in as " + (v.name || "friend") : "Sign in");
   if(v){ $("#login-main").style.display = "none"; $("#login-state").style.display = "";
     $("#login-as").textContent = v.name || "friend";
     $("#login-admin-badge").style.display = admin ? "" : "none";
+    const av = $("#login-avatar");
+    if(v.picture){ av.src = v.picture; av.style.display = ""; } else { av.style.display = "none"; }
   } else { $("#login-main").style.display = ""; $("#login-state").style.display = "none"; }
 }
 /* Get Pinged signups inside the popups: name + email, saved on this device,
@@ -1285,11 +1311,17 @@ $$(".ping-form").forEach(f => f.addEventListener("submit", e => {
   if(f.closest("#welcome-pop")){ $("#welcome-main").style.display = "none"; $("#welcome-success").style.display = ""; }
   toast("🎉 ur IN, " + name + "!!");
 }));
-/* visitor login popup: Google path + email-link path; owner is recognized
-   from the sign-in email itself (no separate owner button) */
+/* visitor login popup: Google is the one door (owner is recognized from
+   the sign-in email itself — no separate owner button); a quiet on-device
+   fallback remembers name/email locally and sends nothing anywhere */
 const OWNER_EMAIL = "kareamphillips@gmail.com";
-$("#login-btn").addEventListener("click", () => { applyAuthUI(); openPop("login-pop"); requestAnimationFrame(renderGoogleButton); });
-$("#desk-signin").addEventListener("click", () => { applyAuthUI(); openPop("login-pop"); requestAnimationFrame(renderGoogleButton); });
+function openLogin(){
+  applyAuthUI(); openPop("login-pop");
+  document.body.style.overflow = "hidden";
+  const sh = $("#login-sheet"); if(sh) sh.focus({ preventScroll: true });
+}
+$("#login-btn").addEventListener("click", openLogin);
+$("#desk-signin").addEventListener("click", openLogin);
 function fanSignIn(via, profile){
   const name = profile ? (profile.name || "") : $("#login-name").value.trim();
   const email = profile ? (profile.email || "") : $("#login-email").value.trim();
@@ -1303,15 +1335,24 @@ function fanSignIn(via, profile){
   setVisitor(rec);
   applyAuthUI();
   if(isOwner){ toast("👑 welcome back, boss — Desk's unlocked"); return; }
-  toast(via === "google" ? "✅ signed in with Google — yo " + nm + "!!" : "📬 link's on its way — ur in on this device, " + nm + "!!");
+  toast(via === "google" ? "✅ signed in with Google — yo " + nm + "!!" : "👋 ur in on this device, " + nm + "!!");
 }
 /* real Google sign-in: Google Identity Services, ID-token flow. The ID
    token is decoded right here in the browser (there is no backend to
    verify it server-side), then name/email/picture feed the same local
-   sign-in path as the form. If the GIS script is blocked or offline,
-   the popup still opens and the email paths keep working. */
+   sign-in path as the device fallback. GIS is initialized ONCE, at page
+   load, so the button is already sitting in the sheet when it opens —
+   no blank hole, no pop-in. If the GIS script is blocked or offline,
+   the slot shows a fallback line instead of staying silently empty,
+   and the device fallback keeps working. */
 const GOOGLE_CLIENT_ID = "995243407892-7sqbv89asmb3qpslkue81gttcpckhvoq.apps.googleusercontent.com";
-let gBtnRendered = false, gTries = 0;
+let gBtnRendered = false, gTries = 0, gFallbackShown = false;
+function googleBtnFallback(){
+  if(gBtnRendered || gFallbackShown) return;
+  gFallbackShown = true;
+  const el = $("#google-btn");
+  if(el) el.innerHTML = '<p class="small muted" style="margin:0;text-align:center">Google\'s button couldn\'t load — the device sign-in below still works 👀</p>';
+}
 function onGoogleCredential(resp){
   try{
     const part = (resp && resp.credential ? resp.credential : "").split(".")[1];
@@ -1320,7 +1361,7 @@ function onGoogleCredential(resp){
     const json = decodeURIComponent(atob(b64).split("").map(c => "%" + ("00" + c.charCodeAt(0)).toString(16)).join(""));
     const p = JSON.parse(json);
     fanSignIn("google", { name: p.name || "", email: p.email || "", picture: p.picture || "" });
-  }catch(e){ toast("Google sign-in hiccup — try the email way 👀"); }
+  }catch(e){ toast("Google sign-in hiccup — try the device way 👀"); }
 }
 function renderGoogleButton(){
   if(gBtnRendered) return;
@@ -1328,19 +1369,31 @@ function renderGoogleButton(){
   if(!el) return;
   if(!(window.google && google.accounts && google.accounts.id)){
     if(gTries++ < 20) setTimeout(renderGoogleButton, 250);
+    else googleBtnFallback();
     return;
   }
   try{
     google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: onGoogleCredential });
     const w = Math.min(400, Math.max(200, el.clientWidth || 320));
-    google.accounts.id.renderButton(el, { theme: "outline", size: "large", text: "signin_with", shape: "pill", width: w });
+    el.innerHTML = "";
+    google.accounts.id.renderButton(el, { theme: "filled_black", size: "large", text: "signin_with", shape: "pill", width: w });
     gBtnRendered = true;
-  }catch(e){}
+  }catch(e){ googleBtnFallback(); }
 }
-$("#login-email-btn").addEventListener("click", () => {
+renderGoogleButton();
+/* quiet secondary door: on-device sign-in. The name/email inputs stay
+   tucked away until asked for — Google is the sheet's one main action. */
+$("#login-device-toggle").addEventListener("click", () => {
+  const d = $("#login-device");
+  const show = d.style.display === "none";
+  d.style.display = show ? "" : "none";
+  if(show) $("#login-name").focus();
+});
+$("#login-device-form").addEventListener("submit", e => {
+  e.preventDefault();
   const email = $("#login-email").value.trim();
-  if(!email || !email.includes("@")){ toast("drop a real email for the link 👀"); return; }
-  fanSignIn("email");
+  if(email && !email.includes("@")){ toast("that email looks off 👀"); return; }
+  fanSignIn("device");
 });
 $("#sign-out").addEventListener("click", () => {
   store.del("pz613-visitor"); applyAuthUI();
@@ -1351,8 +1404,18 @@ $("#sign-out").addEventListener("click", () => {
 applyAuthUI();
 
 /* ---------- welcome popup (first visit) + welcome back (returning, by name, once per visit) ---------- */
-const pzWasSeen = store.get("pz613-seen", false);
-if(!pzWasSeen){ setTimeout(() => openPop("welcome-pop"), 1300); store.set("pz613-seen", true); }
+/* The seen flag is VERSIONED per build ("pz613-seen-v2"). The first launch
+   build wrote the old unversioned "pz613-seen" key, so anyone who visited
+   that build — the owner included, on his phone — was marked welcomed
+   forever and the fixed build never showed him the popup. A fresh key
+   gives every visitor exactly one welcome from THIS build, and the flag
+   is only written once the popup actually opens (the old code wrote it
+   at page load, before the popup appeared). Welcome Back lives in the
+   else branch, so it can never fire on the same visit as the welcome. */
+const pzWasSeen = store.get("pz613-seen-v2", false);
+if(!pzWasSeen){
+  setTimeout(() => { openPop("welcome-pop"); store.set("pz613-seen-v2", true); }, 1300);
+}
 else {
   const v = getVisitor();
   let wbShown = false;
