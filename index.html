@@ -499,7 +499,6 @@ if(matchMedia("(prefers-reduced-motion: reduce)").matches) window.__pzHideLoad()
     <h3 style="margin-top:0">🚨 wall rules (Toko moderates)</h3>
     <ul style="font-weight:700;line-height:1.55;margin:0;padding-left:20px">
       <li>Violence, racial slurs, threats → <b>warning first</b>, then you're <b>benched from posting for the day</b> (you can still look around).</li>
-      <li>The bench popup tells you the <span class="tag-font" style="color:var(--gold)">REASON</span> in big graffiti letters. No mystery bans.</li>
       <li>Cusswords get auto-swapped for the <img class="swap-emoji" src="assets/cuss-swap-emoji-b-oops.webp" alt="Oops! emoji"> emoji — for EVERYBODY, no exceptions.</li>
       <li>Text only, no files. Keep it fun, keep it Phantom-family.</li>
     </ul>
@@ -508,12 +507,6 @@ if(matchMedia("(prefers-reduced-motion: reduce)").matches) window.__pzHideLoad()
     <div class="bubble me">
       <div class="who"><img src="assets/phantom-youtube-pfp.png" alt=""> PHANTOM <span class="badge gold">★ ADMIN</span></div>
       <p style="margin:0">wall's gettin built y'all — when posting opens, this is where we hang. be cool or be benched 😌</p>
-      <div class="like-share"><button class="pill like-btn">🤍 Like <span>0</span></button><button class="pill share-btn">↗ Share</button></div>
-    </div>
-    <div class="bubble">
-      <div class="who"><span style="width:26px;height:26px;border-radius:50%;background:var(--violet);display:inline-grid;place-items:center;border:2px solid #000;font-size:.8rem">K</span> KaijuKai</div>
-      <p style="margin:0">that new cover was <img class="swap-emoji" src="assets/cuss-swap-emoji-b-oops.webp" alt="(swapped word)"> amazing, phantom never misses</p>
-      <p class="small muted" style="margin:4px 0 0">↑ see that? a cuss got swapped for the Oops emoji. happens to everybody, even in this example.</p>
       <div class="like-share"><button class="pill like-btn">🤍 Like <span>0</span></button><button class="pill share-btn">↗ Share</button></div>
     </div>
   </div>
@@ -842,7 +835,7 @@ if(matchMedia("(prefers-reduced-motion: reduce)").matches) window.__pzHideLoad()
     <img src="assets/sleepy-chibi-phantom.webp" alt="Sleepy chibi Phantom" style="width:220px;border-radius:18px;border:3px solid #000">
     <h2 class="spray">nothing to see here 👀</h2>
     <p class="muted" style="font-weight:700">My Desk — my private posting desk — doesn't exist for anybody but Phantom. No tab, no link, no trace. If you're Phantom: owner sign-in wiring lands with the launch setup.</p>
-    <p style="margin-bottom:0"><button class="btn pink" id="desk-signin">👑 sign in as Phantom</button> <button class="btn" data-goto="home">← back home</button></p>
+    <p style="margin-bottom:0"><button class="btn pink" id="desk-signin">sign in</button> <button class="btn" data-goto="home">← back home</button></p>
   </div>
 </section>
 
@@ -970,8 +963,6 @@ if(matchMedia("(prefers-reduced-motion: reduce)").matches) window.__pzHideLoad()
       </form>
       <p style="margin:12px 0 0"><button class="btn" id="login-google" style="width:100%;justify-content:center">Sign in with Google</button></p>
       <p style="margin:8px 0 0"><button class="btn ghost" id="login-email-btn" style="width:100%;justify-content:center">email me a sign-in link</button></p>
-      <p class="small muted" style="text-align:center;margin:14px 0 6px">— the boss door —</p>
-      <p style="margin:0"><button class="btn pink" id="login-owner" style="width:100%;justify-content:center">👑 Sign in as Phantom — owner</button></p>
     </div>
     <div id="login-state" style="display:none;text-align:center">
       <p style="font-weight:800">signed in as <span id="login-as">friend</span> <span class="badge gold" id="login-admin-badge" style="display:none">PHANTOM ★ ADMIN</span></p>
@@ -1293,7 +1284,9 @@ $$(".ping-form").forEach(f => f.addEventListener("submit", e => {
   if(f.closest("#welcome-pop")){ $("#welcome-main").style.display = "none"; $("#welcome-success").style.display = ""; }
   toast("🎉 ur IN, " + name + "!!");
 }));
-/* visitor login popup: Google path + email-link path + Phantom owner path */
+/* visitor login popup: Google path + email-link path; owner is recognized
+   from the sign-in email itself (no separate owner button) */
+const OWNER_EMAIL = "kareamphillips@gmail.com";
 $("#login-btn").addEventListener("click", () => { applyAuthUI(); openPop("login-pop"); });
 $("#desk-signin").addEventListener("click", () => { applyAuthUI(); openPop("login-pop"); });
 function fanSignIn(via){
@@ -1301,8 +1294,11 @@ function fanSignIn(via){
   const nm = name || (email ? email.split("@")[0] : "");
   if(!nm){ toast("drop ur name first 👀"); return; }
   const v = getVisitor() || {};
-  setVisitor({ ...v, name: nm, email: email || v.email || "" });
+  const effEmail = email || v.email || "";
+  const isOwner = effEmail.trim().toLowerCase() === OWNER_EMAIL;
+  setVisitor({ ...v, name: nm, email: effEmail, admin: isOwner });
   applyAuthUI();
+  if(isOwner){ toast("👑 welcome back, boss — Desk's unlocked"); return; }
   toast(via === "google" ? "✅ signed in with Google — yo " + nm + "!!" : "📬 link's on its way — ur in on this device, " + nm + "!!");
 }
 $("#login-google").addEventListener("click", () => fanSignIn("google"));
@@ -1310,11 +1306,6 @@ $("#login-email-btn").addEventListener("click", () => {
   const email = $("#login-email").value.trim();
   if(!email || !email.includes("@")){ toast("drop a real email for the link 👀"); return; }
   fanSignIn("email");
-});
-$("#login-owner").addEventListener("click", () => {
-  setVisitor({ name: "Phantom", email: "", admin: true });
-  applyAuthUI();
-  toast("👑 welcome back, boss — Desk's unlocked");
 });
 $("#sign-out").addEventListener("click", () => {
   store.del("pz613-visitor"); applyAuthUI();
