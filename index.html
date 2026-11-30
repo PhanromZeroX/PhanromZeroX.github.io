@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phantom_Zero613 — FNF Covers, Playable Drops &amp; The Phantom Zone</title>
+<meta name="description" content="Phantom_Zero613's official spot: FNF character-crossover covers, playable cover releases, requested assets, the Feed, and the Graffiti Wall. New stuff lands on top, the Vault keeps everything.">
+<link rel="canonical" href="https://phanromzerox.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Phantom_Zero613">
+<meta property="og:title" content="Phantom_Zero613 — FNF Covers &amp; Playable Drops">
+<meta property="og:description" content="Character-crossover FNF covers, playable releases, requested assets and the Phantom Zone. Come thru!">
+<meta property="og:image" content="assets/phantom-youtube-pfp.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Phantom_Zero613 — FNF Covers &amp; Playable Drops">
+<meta name="twitter:description" content="Character-crossover FNF covers, playable releases, requested assets and the Phantom Zone.">
+<meta name="twitter:image" content="assets/phantom-youtube-pfp.png">
+<meta name="theme-color" content="#1a0b2e">
+<link rel="icon" type="image/png" href="assets/phantom-youtube-pfp.png">
+<link rel="apple-touch-icon" href="assets/phantom-youtube-pfp.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik+Spray+Paint&family=Sedgwick+Ave+Display&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0d0618; --deep:#1a0b2e; --deep2:#241040; --panel:#2a1450;
+  --violet:#b000ff; --blue:#2ea8ff; --green:#3dff7a; --acid:#8aff5a;
+  --magenta:#ff2ea6; --gold:#ffd166; --red:#ff4757;
+  --paper:#f6efff; --muted:#c9b8f2;
+  --grad:linear-gradient(92deg,var(--blue),var(--green) 55%,#a855ff);
+  --shadow:0 6px 0 rgba(0,0,0,.45);
+  --shadow-sm:0 3px 0 rgba(0,0,0,.45);
+  --radius:18px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--deep); color:var(--paper);
+  font-family:"Nunito",system-ui,sans-serif; overflow-x:hidden;
+  background-image:
+    radial-gradient(900px 480px at 12% -6%, rgba(46,168,255,.20), transparent 60%),
+    radial-gradient(900px 520px at 88% 4%, rgba(176,0,255,.22), transparent 60%),
+    radial-gradient(700px 500px at 50% 108%, rgba(61,255,122,.10), transparent 60%);
+}
+h1,h2,.spray{font-family:"Rubik Spray Paint",cursive; font-weight:400; letter-spacing:.5px}
+.tag-font{font-family:"Sedgwick Ave Display",cursive}
+a{color:var(--blue)}
+button{font-family:inherit; cursor:pointer}
+img{max-width:100%}
+::selection{background:var(--violet); color:#fff}
+
+/* ---------- living background ---------- */
+#bgwall{position:fixed; inset:0; z-index:-2; overflow:hidden; pointer-events:none;
+  background:
+   repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 2px, transparent 2px 90px),
+   repeating-linear-gradient(90deg, rgba(255,255,255,.025) 0 2px, transparent 2px 90px),
+   linear-gradient(180deg,#22103f, #170a2b 55%, #1d0c38);}
+#bgwall .doodle{position:absolute; opacity:.16; animation:drift 26s ease-in-out infinite alternate}
+@keyframes drift{from{transform:translateY(-14px) rotate(-4deg)}to{transform:translateY(18px) rotate(5deg)}}
+#snow{position:fixed; inset:0; z-index:60; pointer-events:none; display:none}
+body.seasonal #snow{display:block}
+body.no-motion #bgwall .doodle{animation:none}
+@media (prefers-reduced-motion: reduce){
+  #bgwall .doodle{animation:none}
+  html{scroll-behavior:auto}
+}
+
+/* ---------- header ---------- */
+header.site{position:sticky; top:0; z-index:50; background:rgba(20,9,40,.92); backdrop-filter:blur(8px);
+  border-bottom:4px solid #000; box-shadow:0 4px 0 rgba(176,0,255,.35)}
+.checker{height:12px; background:repeating-conic-gradient(#0d0618 0% 25%, #f6efff 0% 50%) 0 0/24px 24px; border-bottom:3px solid #000}
+.xmas-lights{display:none; gap:14px; justify-content:center; padding:4px 0 0}
+body.seasonal .xmas-lights{display:flex}
+.xmas-lights i{width:11px; height:15px; border-radius:50% 50% 50% 50%/60% 60% 40% 40%; display:block; box-shadow:0 0 10px 2px currentColor}
+.bar{display:flex; align-items:center; gap:12px; padding:10px 14px; max-width:1180px; margin:0 auto}
+.logo{display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--paper)}
+.logo img{width:46px; height:46px; border-radius:12px; border:3px solid #000; box-shadow:var(--shadow-sm); transform:rotate(-3deg)}
+.logo .spray{font-size:1.35rem; background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent}
+.bar .spacer{flex:1}
+.icon-btn{position:relative; width:46px; height:46px; border-radius:14px; border:3px solid #000; background:var(--panel);
+  color:var(--paper); box-shadow:var(--shadow-sm); display:grid; place-items:center; transition:transform .08s, box-shadow .08s}
+.icon-btn:active{transform:translateY(3px); box-shadow:0 0 0 rgba(0,0,0,.45)}
+.icon-btn svg{width:24px; height:24px}
+.dot{position:absolute; top:6px; right:7px; width:11px; height:11px; border-radius:50%; background:var(--red); border:2px solid #000}
+.search-wrap{position:relative}
+#search-input{width:170px; max-width:38vw; padding:11px 14px; border-radius:14px; border:3px solid #000; background:#170b2c; color:var(--paper);
+  font-weight:800; box-shadow:var(--shadow-sm); outline:none}
+#search-input:focus{border-color:var(--violet)}
+#search-results{position:absolute; right:0; top:56px; width:min(340px,86vw); background:var(--panel); border:3px solid #000; border-radius:16px;
+  box-shadow:var(--shadow); padding:8px; display:none; z-index:80}
+#search-results.open{display:block}
+#search-results h4{margin:6px 8px 2px; font-size:.72rem; letter-spacing:.14em; color:var(--muted)}
+.sr-row{display:flex; gap:10px; align-items:center; width:100%; text-align:left; background:transparent; border:0; color:var(--paper);
+  padding:8px; border-radius:10px; font-weight:800}
+.sr-row:hover{background:rgba(176,0,255,.18)}
+.sr-row small{display:block; color:var(--muted); font-weight:700}
+nav.tabs{display:flex; gap:8px; overflow-x:auto; padding:10px 14px 14px; max-width:1180px; margin:0 auto; scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto; border:3px solid #000; background:var(--deep2); color:var(--paper); font-weight:900; padding:9px 16px;
+  border-radius:999px; box-shadow:var(--shadow-sm); transition:transform .08s, box-shadow .08s; font-size:.95rem}
+.tab:active{transform:translateY(3px); box-shadow:none}
+.tab.active{background:var(--grad); color:#0d0618}
+
+/* ---------- layout & cards ---------- */
+main{max-width:1180px; margin:0 auto; padding:18px 14px 90px}
+.page{display:none}
+.page.active{display:block; animation:rise .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes rise{from{opacity:0; transform:translateY(16px)}to{opacity:1; transform:none}}
+.card{background:linear-gradient(180deg,#2e1657,#241040); border:3px solid #000; border-radius:var(--radius);
+  box-shadow:var(--shadow); padding:18px; position:relative}
+.card.flat{box-shadow:var(--shadow-sm)}
+.grid{display:grid; gap:16px}
+.grid.c2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.grid.c3{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.btn{display:inline-flex; align-items:center; gap:8px; border:3px solid #000; border-radius:999px; padding:10px 20px;
+  font-weight:900; text-decoration:none; color:#0d0618; background:var(--grad); box-shadow:var(--shadow-sm);
+  transition:transform .08s, box-shadow .08s}
+.btn:active{transform:translateY(3px); box-shadow:none}
+.btn.ghost{background:var(--panel); color:var(--paper)}
+.btn.pink{background:linear-gradient(92deg,var(--magenta),#ff7ad9)}
+.badge{display:inline-block; padding:2px 10px; border:2.5px solid #000; border-radius:999px; font-size:.72rem; font-weight:900;
+  letter-spacing:.06em; background:var(--gold); color:#0d0618; transform:rotate(-5deg)}
+.badge.new{background:var(--green)}
+.badge.soon{background:#a99fd6}
+.badge.gold{background:linear-gradient(92deg,#ffd166,#ffb52e)}
+.muted{color:var(--muted)}
+.small{font-size:.86rem}
+.drip{height:14px; margin:26px 0 6px; background:
+  radial-gradient(circle at 10px -4px, transparent 12px, var(--violet) 13px);
+  background-size:26px 14px; opacity:.5; border-radius:6px}
+
+/* ---------- hero ---------- */
+.hero{display:grid; grid-template-columns:1.25fr .9fr; gap:18px; align-items:stretch}
+@media(max-width:820px){.hero{grid-template-columns:1fr}}
+.hero h1{font-size:clamp(2rem,6vw,3.4rem); margin:.1em 0 .2em; line-height:1.04}
+.hero h1 .grad{background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent}
+.hero-art{position:relative; display:grid; place-items:center; min-height:260px}
+.hero-art .pfp{width:min(300px,70vw); border-radius:22px; border:4px solid #000; box-shadow:var(--shadow); transform:rotate(2deg)}
+.hero-art .chibi-card{position:absolute; right:2%; bottom:-8px; width:132px; border-radius:18px; border:3px solid #000; box-shadow:var(--shadow-sm); transform:rotate(-5deg)}
+.spin-star{width:74px; height:74px; margin:4px auto; animation:spin3d 7s linear infinite; transform-style:preserve-3d}
+@keyframes spin3d{from{transform:rotateY(0)}to{transform:rotateY(360deg)}}
+body.no-motion .spin-star{animation:none}
+
+/* christmas tree (seasonal) */
+#xmas-tree{display:none; width:186px; margin:6px auto}
+body.seasonal #xmas-tree{display:block}
+#xmas-tree .bulb{filter:drop-shadow(0 0 5px currentColor)}
+
+/* ---------- video cards ---------- */
+.vcard{background:linear-gradient(180deg,#2e1657,#22103f); border:3px solid #000; border-radius:var(--radius); overflow:hidden;
+  box-shadow:var(--shadow-sm); text-align:left; color:var(--paper); padding:0; width:100%; transition:transform .12s}
+.vcard:hover{transform:translateY(-3px) rotate(-.4deg)}
+.vcard .thumb{height:118px; display:grid; place-items:center; border-bottom:3px solid #000; position:relative}
+.vcard .thumb .play{width:52px; height:52px; border-radius:50%; background:rgba(13,6,24,.72); border:3px solid #fff; display:grid; place-items:center}
+.vcard .thumb .play svg{width:22px; height:22px; fill:#fff; margin-left:3px}
+.vcard .body{padding:12px 14px 14px}
+.vcard h3{margin:0 0 6px; font-size:1.02rem; line-height:1.25}
+.chips{display:flex; flex-wrap:wrap; gap:6px}
+.chip{font-size:.72rem; font-weight:900; padding:2px 9px; border-radius:999px; border:2px solid #000; background:#3a1c6e}
+.chip.fav{cursor:pointer; background:#3a1c6e; color:var(--paper)}
+.chip.fav.on{background:var(--magenta); color:#fff}
+.why{font-size:.78rem; color:var(--acid); font-weight:800}
+
+/* ---------- feed / posts ---------- */
+.post{display:flex; gap:12px}
+.post .avatar{width:48px; height:48px; border-radius:14px; border:3px solid #000; flex:0 0 auto}
+.post h3{margin:2px 0 4px}
+.reacts{display:flex; gap:8px; margin-top:10px}
+.react{border:2.5px solid #000; background:#1c0d36; color:var(--paper); border-radius:999px; padding:4px 12px; font-weight:900; box-shadow:0 2px 0 rgba(0,0,0,.45)}
+.react:active{transform:translateY(2px); box-shadow:none}
+
+/* ---------- chat wall ---------- */
+.bubble{max-width:82%; padding:12px 14px; border:3px solid #000; border-radius:18px; box-shadow:var(--shadow-sm); position:relative; background:#33196a}
+.bubble.me{margin-left:auto; background:linear-gradient(180deg,#4a2a12,#3a2008); border-color:#000}
+.bubble .who{display:flex; align-items:center; gap:8px; font-weight:900; margin-bottom:4px}
+.bubble .who img{width:26px; height:26px; border-radius:50%; border:2px solid #000}
+.swap-emoji{width:22px; height:22px; vertical-align:-5px; border-radius:6px}
+.like-share{display:flex; gap:8px; margin-top:8px}
+.pill{border:2.5px solid #000; border-radius:999px; background:#1c0d36; color:var(--paper); font-weight:900; padding:4px 12px; box-shadow:0 2px 0 rgba(0,0,0,.45)}
+.pill.liked{background:var(--magenta)}
+
+/* ---------- resources ---------- */
+.res-card{display:flex; flex-direction:column; gap:8px}
+.res-card .dl{margin-top:auto}
+.vault{opacity:.92}
+input[type=text],input[type=email],textarea,select{width:100%; padding:11px 13px; border-radius:12px; border:3px solid #000;
+  background:#170b2c; color:var(--paper); font-weight:700; font-family:inherit}
+label{font-weight:900; font-size:.85rem; display:block; margin:10px 0 4px}
+
+/* ---------- popups / dialogs ---------- */
+.overlay{position:fixed; inset:0; background:rgba(10,4,22,.72); display:none; place-items:center; z-index:90; padding:16px}
+.overlay.open{display:grid}
+.sheet{background:linear-gradient(180deg,#311763,#22103f); border:4px solid #000; border-radius:24px; box-shadow:0 10px 0 rgba(0,0,0,.5);
+  max-width:520px; width:100%; max-height:88vh; overflow:auto; padding:20px; animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.85) translateY(24px); opacity:0}to{transform:none; opacity:1}}
+.sheet.wide{max-width:760px}
+.x{float:right; border:3px solid #000; background:var(--red); color:#fff; width:38px; height:38px; border-radius:12px; font-weight:900; box-shadow:var(--shadow-sm)}
+.player-frame{aspect-ratio:16/9; background:#000; border:3px solid #000; border-radius:14px; overflow:hidden}
+.player-frame iframe{width:100%; height:100%; border:0}
+.toast{position:fixed; left:50%; bottom:22px; transform:translateX(-50%) translateY(80px); background:#170b2c; color:var(--paper);
+  border:3px solid #000; border-radius:999px; padding:10px 20px; font-weight:900; box-shadow:var(--shadow); z-index:120; transition:transform .3s cubic-bezier(.2,1.4,.4,1)}
+.toast.show{transform:translateX(-50%)}
+
+/* chibi companion */
+#chibi{position:fixed; right:10px; bottom:10px; z-index:70; width:104px; background:none; border:0; padding:0}
+#chibi video,#chibi img{width:100%; border-radius:16px; filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
+@media(max-width:560px){#chibi{width:84px}}
+
+footer{border-top:4px solid #000; background:#150826; margin-top:40px}
+footer .in{max-width:1180px; margin:0 auto; padding:22px 14px 30px; display:flex; flex-wrap:wrap; gap:14px; align-items:center}
+.switch{display:inline-flex; align-items:center; gap:8px; font-weight:900}
+.switch .track{width:52px; height:28px; border-radius:999px; border:3px solid #000; background:#3a1c6e; position:relative; box-shadow:var(--shadow-sm)}
+.switch .track::after{content:""; position:absolute; top:2px; left:3px; width:18px; height:18px; border-radius:50%; background:#fff; border:2px solid #000; transition:left .15s}
+.switch[aria-checked="true"] .track{background:var(--green)}
+.switch[aria-checked="true"] .track::after{left:25px}
+.kv{display:flex; justify-content:space-between; gap:10px; padding:7px 0; border-bottom:2px dashed rgba(201,184,242,.25)}
+.bar-row{display:flex; align-items:center; gap:10px; margin:7px 0}
+.bar-row .name{flex:0 0 34%; font-weight:800; font-size:.9rem}
+.bar-row .track{flex:1; height:18px; border:2.5px solid #000; border-radius:999px; background:#170b2c; overflow:hidden}
+.bar-row .fill{height:100%; background:var(--grad)}
+.bar-row .num{font-weight:900; width:44px; text-align:right}
+</style>
+</head>
+<body class="seasonal">
+<div id="bgwall" aria-hidden="true">
+  <svg class="doodle" style="left:4%;top:16%" width="70" height="70" viewBox="0 0 24 24"><path d="M12 1l2.6 7.2L22 9.3l-5.6 4.9L18 22l-6-4.2L6 22l1.6-7.8L2 9.3l7.4-1.1z" fill="none" stroke="#b000ff" stroke-width="1.6"/></svg>
+  <svg class="doodle" style="right:6%;top:30%;animation-delay:-8s" width="54" height="54" viewBox="0 0 24 24"><path d="M4 20L20 4M20 4h-6M20 4v6" stroke="#3dff7a" stroke-width="2.4" fill="none"/></svg>
+  <svg class="doodle" style="left:10%;bottom:14%;animation-delay:-15s" width="60" height="60" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#2ea8ff" stroke-width="1.6"/><circle cx="12" cy="12" r="3.4" fill="none" stroke="#2ea8ff" stroke-width="1.6"/></svg>
+  <svg class="doodle" style="right:12%;bottom:22%;animation-delay:-4s" width="46" height="46" viewBox="0 0 24 24"><path d="M3 18c4-9 14-9 18 0" fill="none" stroke="#ff2ea6" stroke-width="2"/></svg>
+</div>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<header class="site">
+  <div class="checker"></div>
+  <div class="xmas-lights" id="lights-top" aria-hidden="true"></div>
+  <div class="bar">
+    <a class="logo" href="#home" data-goto="home">
+      <img src="assets/phantom-youtube-pfp.png" alt="Phantom_Zero613 profile picture">
+      <span class="spray">PHANTOM_ZERO613</span>
+    </a>
+    <div class="spacer"></div>
+    <div class="search-wrap">
+      <input id="search-input" type="text" placeholder="search the zone…" aria-label="Search videos and downloads">
+      <div id="search-results" role="listbox"></div>
+    </div>
+    <button class="icon-btn" id="bell-btn" aria-label="Notifications">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9a6 6 0 0112 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 20a2.2 2.2 0 004 0"/></svg>
+      <span class="dot" id="bell-dot"></span>
+    </button>
+  </div>
+  <nav class="tabs" id="tabs" aria-label="Pages">
+    <button class="tab active" data-goto="home">🏠 Home</button>
+    <button class="tab" data-goto="videos">🎬 Videos</button>
+    <button class="tab" data-goto="feed">📣 Feed</button>
+    <button class="tab" data-goto="devlog">🛠️ Dev Log</button>
+    <button class="tab" data-goto="community">💬 Community</button>
+    <button class="tab" data-goto="wall">🎨 Graffiti Wall</button>
+    <button class="tab" data-goto="resources">📦 Resources</button>
+    <button class="tab" data-goto="about">👻 About</button>
+    <button class="tab" data-goto="socials">🔗 Socials</button>
+    <button class="tab" data-goto="rules">📜 Credits &amp; Rules</button>
+  </nav>
+</header>
+
+<main id="main">
+<!-- ================= HOME ================= -->
+<section class="page active" id="page-home">
+  <div class="hero">
+    <div class="card">
+      <span class="badge new">★ THE PHANTOM ZONE ★</span>
+      <h1>yo, welcome to <span class="grad">my corner</span> of the internet</h1>
+      <p style="font-size:1.08rem;font-weight:700">I'm <b>Phantom_Zero613</b> — I make character-crossover FNF covers, playable drops and a lil chaos. Watch the covers, grab the playable stuff, drop a request, and hang out on the wall. New stuff always lands on TOP — old stuff sinks to the Vault, never deleted.</p>
+      <svg class="spin-star" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4 61 37 96 37 68 58 78 92 50 71 22 92 32 58 4 37 39 37Z" fill="#ffd166" stroke="#000" stroke-width="4"/></svg>
+      <p>
+        <button class="btn" data-goto="videos">▶ watch covers</button>
+        <button class="btn ghost" data-goto="resources">📦 get the playable stuff</button>
+      </p>
+      <p class="small muted">🎄 <b>December mode:</b> the whole site is wearing its Christmas skin rn — snow, lights, THE tree, Santa-hat Phantom. It flips off in January with one switch in my Desk.</p>
+      <button class="switch" id="seasonal-toggle" role="switch" aria-checked="true"><span class="track"></span> 🎄 Christmas theme <span id="seasonal-state">ON</span></button>
+      <button class="switch" id="chill-toggle" role="switch" aria-checked="false" style="margin-left:14px"><span class="track"></span> 😌 chill the bg</button>
+    </div>
+    <div class="card hero-art">
+      <img class="pfp" src="assets/phantom-youtube-pfp.png" alt="Phantom — purple top hat, spiral eyes, graffiti style">
+      <img class="chibi-card" id="hero-chibi" src="assets/christmas-chibi-phantom.webp" alt="Chibi Phantom in a Santa hat holding tangled Christmas lights">
+      <svg id="xmas-tree" viewBox="0 0 280 360" role="img" aria-label="A big graffiti Christmas tree with a gold star and multicolor lights">
+        <path d="M140 18 L152 44 L126 44 Z" fill="#ffd166" stroke="#000" stroke-width="3"/>
+        <path d="M140 2 L147 20 L166 20 L151 31 L156 50 L140 38 L124 50 L129 31 L114 20 L133 20Z" fill="#ffd166" stroke="#000" stroke-width="3"/>
+        <path d="M140 40 L196 128 L84 128Z" fill="#1d7a3a" stroke="#000" stroke-width="4"/>
+        <path d="M140 96 L222 208 L58 208Z" fill="#239147" stroke="#000" stroke-width="4"/>
+        <path d="M140 156 L248 292 L32 292Z" fill="#1d7a3a" stroke="#000" stroke-width="4"/>
+        <path d="M84 128 q56 20 112 0 M58 208 q82 26 164 0 M40 288 q100 28 200 0" fill="none" stroke="#0d0618" stroke-width="4"/>
+        <g id="tree-bulbs"></g>
+        <rect x="126" y="292" width="28" height="30" fill="#6b4226" stroke="#000" stroke-width="3"/>
+        <g stroke="#000" stroke-width="3">
+          <rect x="52" y="316" width="52" height="34" fill="#b000ff"/><rect x="72" y="316" width="10" height="34" fill="#ffd166"/>
+          <rect x="172" y="320" width="58" height="32" fill="#2ea8ff"/><rect x="196" y="320" width="10" height="32" fill="#ffd166"/>
+          <rect x="110" y="326" width="46" height="28" fill="#3dff7a"/><rect x="128" y="326" width="10" height="28" fill="#ffd166"/>
+        </g>
+        <ellipse cx="140" cy="356" rx="120" ry="6" fill="rgba(255,255,255,.25)"/>
+      </svg>
+      <span class="badge gold" style="position:absolute;left:6%;top:4%;transform:rotate(-8deg)">🎄 THE TREE!</span>
+    </div>
+  </div>
+
+  <div class="drip"></div>
+  <h2 class="spray">⭐ latest drop — fresh from the channel</h2>
+  <div class="card" style="display:flex;gap:16px;flex-wrap:wrap;align-items:center">
+    <img src="assets/phantom-youtube-pfp.png" alt="" style="width:86px;height:86px;border-radius:16px;border:3px solid #000">
+    <div style="flex:1;min-width:230px">
+      <h3 style="margin:0 0 4px">My newest uploads, straight off YouTube</h3>
+      <p class="muted" style="margin:0">Hit play and the newest cover rolls right here. No leaving the site, no getting lost in the algorithm void.</p>
+    </div>
+    <button class="btn pink" data-watch="latest">▶ watch here</button>
+  </div>
+
+  <div class="drip"></div>
+  <div class="grid c2">
+    <div>
+      <h2 class="spray">🎬 a cover row</h2>
+      <div class="grid" id="home-row"></div>
+      <p><button class="btn ghost" data-goto="videos">see all videos →</button></p>
+      <h2 class="spray">📱 shorts shelf</h2>
+      <div class="card flat">
+        <p style="margin:0;font-weight:700">Shorts are where the channel pops off fr — quick hits, big energy. The full shelf lives on the Videos page and on YouTube.</p>
+        <p style="margin-bottom:0"><a class="btn" href="https://www.youtube.com/@phantom_zero613/shorts" target="_blank" rel="noopener">watch the Shorts ↗</a></p>
+      </div>
+    </div>
+    <div>
+      <h2 class="spray">👀 quick peeks</h2>
+      <div class="grid">
+        <div class="card flat">
+          <span class="badge">📣 LATEST FEED POST</span>
+          <h3 style="margin:8px 0 4px">the site is LIVE live 🎉</h3>
+          <p class="muted" style="margin:0">after all that building… she's up. covers, downloads, the wall, everything. go poke around!!</p>
+          <p style="margin-bottom:0"><button class="btn ghost" data-goto="feed">read the feed →</button></p>
+        </div>
+        <div class="card flat">
+          <span class="badge">🛠️ CHANNEL UPDATE</span>
+          <h3 style="margin:8px 0 4px">Christmas theme is LIVE 🎄</h3>
+          <p class="muted" style="margin:0">the whole site wears the December skin — snow, lights in every color, THE tree. Dev Log has the full rundown.</p>
+          <p style="margin-bottom:0"><button class="btn ghost" data-goto="devlog">dev log →</button></p>
+        </div>
+        <div class="card flat">
+          <span class="badge new">📦 NEWEST RESOURCE</span>
+          <h3 style="margin:8px 0 4px">Playable Mora Bunny + Dwps</h3>
+          <p class="muted" style="margin:0">Mora's playable sprite + DWPs, plus the Stargazer (2026) playable cover with Skarlet. On GameBanana, free as always.</p>
+          <p style="margin-bottom:0"><a class="btn" href="https://gamebanana.com/mods/659098" target="_blank" rel="noopener">grab it ↗</a></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= VIDEOS ================= -->
+<section class="page" id="page-videos">
+  <h1 class="spray">🎬 videos</h1>
+  <p class="muted" style="font-weight:700">Every cover in the catalog. Tap one to watch — and peep the <b style="color:var(--acid)">“you might also rock with…”</b> picks under the player. The brain behind it is real: it matches singers, series and vibes from my actual catalog.</p>
+  <div class="card flat" style="margin-bottom:16px">
+    <h3 style="margin-top:0">🧠 how the picks work (honest version)</h3>
+    <p class="small muted" style="margin:0">Shared singers count the most, then same series, then similar vibes. It also remembers <b>you</b> — on <b>your own device only</b>. What you watch and who you ❤️ shapes your “Because you watched…” row. That memory never leaves your phone/browser, and the 🧹 forget-me button wipes it. No spying, just vibes.</p>
+  </div>
+  <h2 class="spray">💡 because you watched…</h2>
+  <div class="grid c3" id="personal-row"></div>
+  <h2 class="spray">❤️ fave ur crew</h2>
+  <div class="card flat" style="margin-bottom:16px">
+    <p class="small muted" style="margin-top:0">Tap a singer to fave them — their covers climb YOUR picks. It's stored on your device only.</p>
+    <div class="chips" id="fav-crew"></div>
+    <p style="margin-bottom:0"><button class="pill" id="forget-me">🧹 forget me (wipe my memory)</button></p>
+  </div>
+  <h2 class="spray">🔥 picked for you</h2>
+  <div class="grid c3" id="picked-row"></div>
+  <h2 class="spray">📼 the catalog</h2>
+  <div class="grid c3" id="catalog-grid"></div>
+</section>
+
+<!-- ================= FEED ================= -->
+<section class="page" id="page-feed">
+  <h1 class="spray">📣 the feed</h1>
+  <p class="muted" style="font-weight:700">Not a blog. Just me — how I'm feeling, sneak peeks, and collecting YOUR feedback. Site-update news lives on the <b>Dev Log</b> instead.</p>
+  <div class="grid">
+    <article class="card post">
+      <img class="avatar" src="assets/phantom-youtube-pfp.png" alt="Phantom_Zero613">
+      <div>
+        <h3>Phantom_Zero613 <span class="badge gold">★ PHANTOM</span></h3>
+        <p style="margin:0">the site is LIVE live 🎉 after all that building… she's up. covers, downloads, the wall, everything. go poke around and tell me what u think — feedback box is open on this page fr</p>
+        <div class="reacts"><button class="react">❤️ <span>0</span></button><button class="react">⭐ <span>0</span></button><button class="react">🔥 <span>0</span></button></div>
+      </div>
+    </article>
+    <article class="card post">
+      <img class="avatar" src="assets/phantom-youtube-pfp.png" alt="Phantom_Zero613">
+      <div>
+        <h3>Phantom_Zero613 <span class="badge gold">★ PHANTOM</span></h3>
+        <p style="margin:0">sneak peek 👀 next cover cookin: <b>Tide Goes Out</b> — Limu Lady &amp; Fuka. it's comin together y'all, stay tuned 🌊</p>
+        <p><img src="assets/sleepy-chibi-phantom.webp" alt="Sneak peek art (blurred on purpose)" style="width:220px;border-radius:14px;border:3px solid #000;filter:blur(3px) saturate(1.2)"></p>
+        <div class="reacts"><button class="react">❤️ <span>0</span></button><button class="react">⭐ <span>0</span></button><button class="react">🔥 <span>0</span></button></div>
+      </div>
+    </article>
+    <div class="card flat">
+      <h3 style="margin-top:0">✍️ drop feedback</h3>
+      <p class="small muted">The feedback form is LIVE — everything you send lands in a sheet I actually read, and I triage it from my Desk. Discord still works too if that's more your speed.</p>
+      <p style="margin-bottom:0"><a class="btn" href="https://docs.google.com/forms/d/e/1FAIpQLSdbBXte9MhB0Q2zx-g18uBx6cZT_A4QmCMgtxUKdDlYMON0Qg/viewform" target="_blank" rel="noopener">drop feedback ↗</a> <a class="btn ghost" href="https://discord.gg/5aNyYs8jt" target="_blank" rel="noopener">hit the Discord ↗</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DEV LOG ================= -->
+<section class="page" id="page-devlog">
+  <h1 class="spray">🛠️ dev log</h1>
+  <p class="muted" style="font-weight:700">Site-update news ONLY — when the site itself changes, it gets posted here. Feelings and sneak peeks live on the Feed.</p>
+  <div class="grid">
+    <article class="card">
+      <span class="badge gold">LAUNCH · DECEMBER</span>
+      <h3 style="margin:8px 0 4px">Christmas theme is LIVE 🎄</h3>
+      <p class="muted" style="margin:0">The whole site wears its December skin: falling snow, light strings in every color (no boring single-color runs), THE big tree in the hero with my gold star on top, and Santa-hat Phantom everywhere. Ready since Nov 30, worn all December, one flip back in January.</p>
+    </article>
+    <article class="card">
+      <span class="badge">SITE v1.0</span>
+      <h3 style="margin:8px 0 4px">the site is built — for real this time 🏗️</h3>
+      <p class="muted" style="margin:0">Everything from the blueprint made it over: Home, Videos, Feed, Community wall, Graffiti Wall, Resources + the Vault, About, Socials, Credits &amp; Rules, Notifications — plus the 404 page where the sleepy chibi guards the broken links.</p>
+    </article>
+    <article class="card">
+      <span class="badge">BRAIN UPGRADE</span>
+      <h3 style="margin:8px 0 4px">suggestions got personal 🧠</h3>
+      <p class="muted" style="margin:0">The “you might also rock with…” picks now run on my real cover catalog, and they remember each visitor ON THEIR OWN DEVICE — watch history + ❤️'d singers shape your picks. Nothing about you ever leaves your browser.</p>
+    </article>
+    <article class="card">
+      <span class="badge">RESOURCES</span>
+      <h3 style="margin:8px 0 4px">GameBanana moved in 🍌</h3>
+      <p class="muted" style="margin:0">My public playable releases are imported to Resources — 13 verified releases: Playable Mora Bunny + Dwps, the Stargazer (2026) playable cover, and 11 more playable covers whose download links were read straight out of their videos (descriptions, plus two pinned comments). Only verified-public stuff gets a card. No fake links, ever.</p>
+    </article>
+  </div>
+</section>
+
+<!-- ================= COMMUNITY ================= -->
+<section class="page" id="page-community">
+  <h1 class="spray">💬 community wall</h1>
+  <p class="muted" style="font-weight:700">The chat wall — signed-in folks post, I (well, Toko 👀) screen everything before it lands, and Phantom's own posts wear the gold tag. Posting opens when the launch hookup lands; the rules below are already the law of the wall.</p>
+  <div class="card" style="border-color:#000;background:linear-gradient(180deg,#4a1030,#2a0a24);margin-bottom:16px">
+    <h3 style="margin-top:0">🚨 wall rules (Toko moderates)</h3>
+    <ul style="font-weight:700;line-height:1.55;margin:0;padding-left:20px">
+      <li>Violence, racial slurs, threats → <b>warning first</b>, then you're <b>benched from posting for the day</b> (you can still look around).</li>
+      <li>The bench popup tells you the <span class="tag-font" style="color:var(--gold)">REASON</span> in big graffiti letters. No mystery bans.</li>
+      <li>Cusswords get auto-swapped for the <img class="swap-emoji" src="assets/cuss-swap-emoji-b-oops.webp" alt="Oops! emoji"> emoji — for EVERYBODY, no exceptions.</li>
+      <li>Text only, no files. Keep it fun, keep it Phantom-family.</li>
+    </ul>
+  </div>
+  <div class="grid" style="margin-bottom:16px">
+    <div class="bubble me">
+      <div class="who"><img src="assets/phantom-youtube-pfp.png" alt=""> PHANTOM <span class="badge gold">★ ADMIN</span></div>
+      <p style="margin:0">wall's gettin built y'all — when posting opens, this is where we hang. be cool or be benched 😌</p>
+      <div class="like-share"><button class="pill like-btn">🤍 Like <span>0</span></button><button class="pill share-btn">↗ Share</button></div>
+    </div>
+    <div class="bubble">
+      <div class="who"><span style="width:26px;height:26px;border-radius:50%;background:var(--violet);display:inline-grid;place-items:center;border:2px solid #000;font-size:.8rem">K</span> KaijuKai</div>
+      <p style="margin:0">that new cover was <img class="swap-emoji" src="assets/cuss-swap-emoji-b-oops.webp" alt="(swapped word)"> amazing, phantom never misses</p>
+      <p class="small muted" style="margin:4px 0 0">↑ see that? a cuss got swapped for the Oops emoji. happens to everybody, even in this example.</p>
+      <div class="like-share"><button class="pill like-btn">🤍 Like <span>0</span></button><button class="pill share-btn">↗ Share</button></div>
+    </div>
+  </div>
+  <div class="card flat">
+    <h3 style="margin-top:0">🧪 try the swap — “as the wall sees it”</h3>
+    <p class="small muted">Type something with a cuss in it and watch the filter work. This demo runs right here in your browser — nothing is sent anywhere.</p>
+    <input type="text" id="swap-input" placeholder="type like u talk…">
+    <p style="margin-bottom:0"><b>As the wall sees it:</b> <span id="swap-output">(start typing…)</span></p>
+  </div>
+</section>
+
+<!-- ================= GRAFFITI WALL ================= -->
+<section class="page" id="page-wall">
+  <h1 class="spray">🎨 the graffiti wall</h1>
+  <p class="muted" style="font-weight:700">Requests and fan art live here as spray tags and stickers on one big wall. When a request gets finished, it gets painted over in <b style="color:var(--gold)">GOLD</b> with the cover linked. Every month's wall becomes a screenshot I can post.</p>
+  <div class="grid c2">
+    <div class="card">
+      <span class="badge gold">🏆 DONE — PAINTED GOLD</span>
+      <h3 style="margin:8px 0 4px">“Zombie-Love but Lily &amp; Void”</h3>
+      <p class="muted" style="margin:0">The request that became a signature cover. When yours lands, this is what it looks like: gold tag, cover linked, requester shouted out.</p>
+      <p style="margin-bottom:0"><a class="btn" href="https://www.youtube.com/@phantom_zero613" target="_blank" rel="noopener">hear it on the channel ↗</a></p>
+    </div>
+    <div class="card flat">
+      <h3 style="margin-top:0">🖍️ how to get on the wall</h3>
+      <p class="small muted">The request form is LIVE — requests land in my sheet, I organize them from the Desk, and finished ones get painted gold right here.</p>
+      <p style="margin-bottom:0"><a class="btn" href="https://docs.google.com/forms/d/e/1FAIpQLSc2WqRhsFjs6O2DG7_36VHnSDWpgBilE_DAdneE-BiM1Bz9xQ/viewform" target="_blank" rel="noopener">request an asset ↗</a> <button class="btn ghost" data-goto="devlog">watch the dev log →</button></p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= RESOURCES ================= -->
+<section class="page" id="page-resources">
+  <h1 class="spray">📦 resources</h1>
+  <p class="muted" style="font-weight:700">The downloads hub. <b>Playable covers first</b> (newest on top), then requested assets, then the Vault where EVERY old version lives forever. Rule of the house: only verified-public files get a card — if I can't prove it's public, it doesn't get a link.</p>
+
+  <div class="card" style="margin-bottom:16px;background:linear-gradient(120deg,#3a1470,#1d5c38)">
+    <span class="badge new">🎁 FREE STARTER FAN PACK</span>
+    <h3 style="margin:8px 0 4px">Start here: the Mora pack</h3>
+    <p style="margin:0;font-weight:700">New around here? This is the pack that comes with the welcome ping: my public GameBanana drop — playable Mora Bunny sprite + DWPs and the Stargazer (2026) playable cover. Assembled by Toko from my public packs, approved by me.</p>
+    <p style="margin-bottom:0"><a class="btn" href="https://gamebanana.com/mods/659098" target="_blank" rel="noopener">get the starter pack ↗</a></p>
+  </div>
+
+  <h2 class="spray">🎮 playable covers — the releases</h2>
+  <div class="grid c2" style="margin-bottom:8px">
+    <div class="card res-card">
+      <div><span class="badge new">PLAYABLE COVER + PACK</span> <span class="badge">GAMEBANANA</span></div>
+      <h3 style="margin:4px 0">Playable Mora Bunny + Dwps</h3>
+      <p class="muted" style="margin:0">Fully playable Mora Bunny — her sprite + DWPs, alt poses, all organized and fixed. Player-side only (she does the electric slide as an opponent 😅). Works with Psych Engine v1.0.4. DWP credit: Cutephantom.</p>
+      <p class="small" style="margin:0">📁 mora_bunny.zip · mora_bunny_837d8.zip</p>
+      <p class="dl" style="margin-bottom:0"><a class="btn" href="https://gamebanana.com/mods/659098" target="_blank" rel="noopener">download on GameBanana ↗</a></p>
+    </div>
+    <div class="card res-card">
+      <div><span class="badge new">PLAYABLE COVER</span> <span class="badge">YOUTUBE + GAMEBANANA</span></div>
+      <h3 style="margin:4px 0">Stargazer (2026) — Skarlet &amp; Mora Bunny</h3>
+      <p class="muted" style="margin:0">The playable cover of Stargazer (2026) with Skarlet and Mora Bunny singing it. Watch the showcase on YouTube — the playable cover + sprite download lives in the GameBanana pack.</p>
+      <p class="small" style="margin:0">📁 stargazer_2026_scarlet_mora.zip (inside the Mora pack)</p>
+      <p class="dl" style="margin-bottom:0">
+        <a class="btn pink" href="https://www.youtube.com/watch?v=dat2VoW7ICs" target="_blank" rel="noopener">▶ watch the showcase</a>
+        <a class="btn" href="https://gamebanana.com/mods/659098" target="_blank" rel="noopener">download ↗</a>
+      </p>
+    </div>
+    <div class="card res-card">
+      <div><span class="badge new">PLAYABLE COVER</span> <span class="badge">YOUTUBE + MEDIAFIRE</span></div>
+      <h3 style="margin:4px 0">Kinermorto — Gang tape, Liru &amp; Danna</h3>
+      <p class="muted" style="margin:0">The playable Kinermorto cover — Gang tape with Liru and Danna. Download link read from the video description.</p>
+      <p class="dl" style="margin-bottom:0">
+        <a class="btn pink" href="https://www.youtube.com/watch?v=lo4bb0j1cVw" target="_blank" rel="noopener">▶ watch the showcase</a>
+        <a class="btn" href="https://www.mediafire.com/file/ibhqwoxhbdwghg2/Kinermorto_Cg%2C_Danna%2C_and_Liru.zip/file" target="_blank" rel="noopener">download ↗</a>
+      </p>
+    </div>
+    <div class="card res-card">
+      <div><span class="badge new">PLAYABLE COVER</span> <span class="badge">YOUTUBE + MEDIAFIRE</span></div>
+      <h3 style="margin:4px 0">Astray Remix — Varelt &amp; Limu Lady</h3>
+      <p class="muted" style="margin:0">Astray Remix with Varelt and Limu Lady, playable. Download link read from the video description.</p>
+      <p class="dl" style="margin-bottom:0">
+        <a class="btn pink" href="https://www.youtube.com/watch?v=ZVT_jnRCnKU" target="_blank" rel="noopener">▶ watch the showcase</a>
+        <a class="btn" href="https://www.mediafire.com/file/nsfdfw7rdv2pdbu/Universo-style_%281%29.zip/file" target="_blank" rel="noopener">download ↗</a>
+      </p>
+    </div>
+    <div class="card res-card">
+      <div><span class="badge new">PLAYABLE COVER</span> <span class="badge">YOUTUBE + MEDIAFIRE</span></div>
+      <h3 style="margin:4px 0">Sabetour — Ohagi &amp; Chara</h3>
+      <p class="muted" style="margin:0">Sabetour with Ohagi and Chara, playable. Download link read from the video description.</p>
+      <p class="dl" style="margin-bottom:0">
+        <a class="btn pink" href="https://www.youtube.com/watch?v=35aQnAEKjzQ" target="_blank" rel="noopener">▶ watch the showcase</a>
+        <a class="btn" href="https://www.mediafire.com/file/w3xy1nfd6lr55sf/Sabetour.zip/file" target="_blank" rel="noopener">download ↗</a>
+      </p>
+    </div>
+    <div class="card res-card">
+      <div><span class="badge new">PLAYABLE COVER</span> <span class="badge">YOUTUBE + MEDIAFIRE</span></div>
+      <h3 style="margin:4px 0">Kurosaki — Mimiyuki &amp; Vynl Girl</h3>
+      <p class="muted" style="margin:0">Kurosaki with Mimiyuki and Vynl Girl, playable. Download link read from the video description.</p>
+      <p class="dl" style="margin-bottom:0">
+        <a class="btn pink" href="https://www.youtube.com/watch?v=1yiVwavaeww" target="_blank" rel="noopener">▶ watch the showcase</a>
+        <a class="btn" href="https://www.mediafire.com/file/x65gq5wysq58i25/2_Files_Oneshot_Port_Optimizado_%5BSumikoFNF%5D.zip/file" target="_blank" rel="noopener">download ↗</a>
+      </p>
+    </div>
+    <div class="card res-card">
+      <div><span class="badge new">PLAYABLE COVER</span> <span class="badge">YOUTUBE + MEDIAFIRE</span></div>
+      <h3 style="margin:4px 0">Sunset — Vinyl Girl &amp; Skarlet</h3>
+      <p class="muted" style="margin:0">Sunset with Vinyl Girl and Skarlet, playable — regular and optimized builds. Download links read from the video description.</p>
+      <p class="dl" style="margin-bottom:0">
+        <a class="btn pink" href="https://www.youtube.com/watch?v=D8J6_fFgIb0" target="_blank" rel="noopener">▶ watch the showcase</a>
+        <a class="btn" href="https://www.mediafire.com/file/d917jg9ra874l1l/Sunset_%281%29.zip/file" target="_blank" rel="noopener">download ↗</a>
+        <a class="btn ghost" href="https://www.mediafire.com/file/q6w9e8c1d4gwq6u/Sunset_Optimized.zip/file" target="_blank" rel="noopener">download (optimized) ↗</a>
+      </p>
+    </div>
+    <div class="card res-card">
+      <div><span class="badge new">PLAYABLE COVER</span> <span class="badge">YOUTUBE + MEDIAFIRE + DRIVE</span></div>
+      <h3 style="margin:4px 0">Devils Swing – Redemption — Pomni &amp; Mora</h3>
+      <p class="muted" style="margin:0">Devils Swing – Redemption with Pomni and Mora. The mod plus two audio fixes, all linked from the video description.</p>
+      <p class="dl" style="margin-bottom:0">
+        <a class="btn pink" href="https://www.youtube.com/watch?v=fT22YegPG3U" target="_blank" rel="noopener">▶ watch the showcase</a>
+        <a class="btn" href="https://www.mediafire.com/file/32pl0m25rih4jh4/The_Devil%27s_Swing.zip/file" target="_blank" rel="noopener">download the mod ↗</a>
+        <a class="btn ghost" href="https://drive.google.com/file/d/17tiSFB5TTXtAWP7rcP9jS-Ju3ZM1-Mb7/view?usp=drive_link" target="_blank" rel="noopener">audio fix 1 ↗</a>
+        <a class="btn ghost" href="https://drive.google.com/file/d/1s9FmXJjjugu2uovM8i-EZd83OZmrW3wn/view?usp=drive_link" target="_blank" rel="noopener">audio fix 2 ↗</a>
+      </p>
+    </div>
+    <div class="card res-card">
+      <div><span class="badge new">PLAYABLE COVER</span> <span class="badge">YOUTUBE + MEDIAFIRE</span></div>
+      <h3 style="margin:4px 0">Heartbeat</h3>
+      <p class="muted" style="margin:0">Heartbeat, playable. Download link read from the video description.</p>
+      <p class="dl" style="margin-bottom:0">
+        <a class="btn pink" href="https://www.youtube.com/watch?v=KQGJPOudl8Q" target="_blank" rel="noopener">▶ watch the showcase</a>
+        <a class="btn" href="https://www.mediafire.com/file/sod2no5nyczd9qo/Hearbeat_Pogo_Optimizado_y_Medio_Mejorado.zip/file" target="_blank" rel="noopener">download ↗</a>
+      </p>
+    </div>
+    <div class="card res-card">
+      <div><span class="badge new">PLAYABLE COVER</span> <span class="badge">YOUTUBE + MEDIAFIRE</span></div>
+      <h3 style="margin:4px 0">Love-Nuwantiti — Smoky &amp; Liru</h3>
+      <p class="muted" style="margin:0">Love-Nuwantiti with Smoky and Liru, playable. Download link read from the video description.</p>
+      <p class="dl" style="margin-bottom:0">
+        <a class="btn pink" href="https://www.youtube.com/watch?v=ONNCbE2-hVI" target="_blank" rel="noopener">▶ watch the showcase</a>
+        <a class="btn" href="https://www.mediafire.com/file/wd43kqry9p3oj6j/Love-Ethertiti-Remastered.zip/file" target="_blank" rel="noopener">download ↗</a>
+      </p>
+    </div>
+    <div class="card res-card">
+      <div><span class="badge new">PLAYABLE COVER</span> <span class="badge">YOUTUBE + MEDIAFIRE</span></div>
+      <h3 style="margin:4px 0">Starman Slaughter — Varelt, Limu &amp; GT Sisters</h3>
+      <p class="muted" style="margin:0">Starman Slaughter with Varelt, Limu and the GT Sisters, playable. Download link read from the video description.</p>
+      <p class="dl" style="margin-bottom:0">
+        <a class="btn pink" href="https://www.youtube.com/watch?v=0bthwRju1tg" target="_blank" rel="noopener">▶ watch the showcase</a>
+        <a class="btn" href="https://www.mediafire.com/file/ckoith92orn2kj4/%28BenSKR%29_Starman_Slaughter_Cover.zip/file" target="_blank" rel="noopener">download ↗</a>
+      </p>
+    </div>
+    <div class="card res-card">
+      <div><span class="badge new">PLAYABLE COVER</span> <span class="badge">YOUTUBE + MEDIAFIRE</span></div>
+      <h3 style="margin:4px 0">Deceiver V1 — @z1r0p3 &amp; Lunabella</h3>
+      <p class="muted" style="margin:0">Deceiver V1 with @z1r0p3 and Lunabella, playable. This one's download link lives in the video's pinned comment, not the description.</p>
+      <p class="dl" style="margin-bottom:0">
+        <a class="btn pink" href="https://www.youtube.com/watch?v=s24xCJSQLmk" target="_blank" rel="noopener">▶ watch the showcase</a>
+        <a class="btn" href="https://www.mediafire.com/file/n2hixvl59sxt00j/deceiverVersionOne.zip/file" target="_blank" rel="noopener">download ↗</a>
+      </p>
+    </div>
+    <div class="card res-card">
+      <div><span class="badge new">PLAYABLE COVER</span> <span class="badge">YOUTUBE + MEDIAFIRE</span></div>
+      <h3 style="margin:4px 0">Enigma — Yukiko, Ghost girl &amp; Lunabella</h3>
+      <p class="muted" style="margin:0">Enigma with Yukiko, Ghost girl and Lunabella, playable. This one's download link lives in the video's pinned comment — the video has no description.</p>
+      <p class="dl" style="margin-bottom:0">
+        <a class="btn pink" href="https://www.youtube.com/watch?v=5UBmlYqFwdA" target="_blank" rel="noopener">▶ watch the showcase</a>
+        <a class="btn" href="https://www.mediafire.com/file/78x033fy6e9994f/The_Grivieng_Of_Friday%28Port%26Opt_By_CR4FMA%29.zip/file" target="_blank" rel="noopener">download ↗</a>
+      </p>
+    </div>
+  </div>
+  <p class="small muted">Every card above is verified: each video and its download link were read live from the video itself on 2026-11-30 (most from the description; Deceiver V1's and Enigma's links live in their pinned comments). Links weren't liveness-tested — if one ever dies, tell me and the card gets fixed. No guessed links, ever.</p>
+
+  <h2 class="spray">🍌 on GameBanana</h2>
+  <div class="card" style="margin-bottom:16px">
+    <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center">
+      <img src="assets/phantom-youtube-pfp.png" alt="Phantom_Zero613" style="width:64px;height:64px;border-radius:14px;border:3px solid #000">
+      <div style="flex:1;min-width:220px">
+        <h3 style="margin:0">Phantom_Zero613 on GameBanana 🍌</h3>
+        <p class="muted" style="margin:0">My mod-page home base. The files themselves live there (free, no funny business) — this site just points you at 'em.</p>
+      </div>
+      <a class="btn" href="https://gamebanana.com/members/4732962" target="_blank" rel="noopener">my GameBanana profile ↗</a>
+    </div>
+  </div>
+
+  <h2 class="spray">🗄️ the vault — everything stays</h2>
+  <div class="grid c2">
+    <div class="card flat vault res-card">
+      <div><span class="badge">PACK · v1</span></div>
+      <h3 style="margin:4px 0">Mora Bunny — original drop</h3>
+      <p class="muted" style="margin:0">The first version of the Mora pack (mora_bunny.zip). Superseded by the fixed + alt-poses update, kept here forever like everything in the Vault.</p>
+      <p class="dl" style="margin-bottom:0"><a class="btn ghost" href="https://gamebanana.com/mods/659098" target="_blank" rel="noopener">get it on GameBanana ↗</a></p>
+    </div>
+    <div class="card flat vault res-card">
+      <div><span class="badge soon">COMING SOON</span></div>
+      <h3 style="margin:4px 0">Fondness — Momo &amp; Void</h3>
+      <p class="muted" style="margin:0">In the works. When it drops, it lands at the TOP of the releases and this card moves down. Nothing gets deleted — that's the whole point of the Vault.</p>
+    </div>
+  </div>
+
+  <h2 class="spray"> 🙋 request an asset</h2>
+  <div class="card flat">
+    <p class="small muted" style="margin-top:0">Want a sprite, a DWP, a chart made playable? The request form is LIVE (Google Forms → my sheet → my Desk). Requests get tracked: asked → in progress → <b style="color:var(--gold)">DONE (gold on the Graffiti Wall)</b>.</p>
+    <p style="margin-bottom:0"><a class="btn" href="https://docs.google.com/forms/d/e/1FAIpQLSc2WqRhsFjs6O2DG7_36VHnSDWpgBilE_DAdneE-BiM1Bz9xQ/viewform" target="_blank" rel="noopener">request an asset ↗</a> <button class="btn ghost" data-goto="wall">see the wall →</button></p>
+  </div>
+</section>
+
+<!-- ================= ABOUT ================= -->
+<section class="page" id="page-about">
+  <h1 class="spray">👻 about phantom</h1>
+  <div class="grid c2">
+    <div class="card" style="text-align:center">
+      <img src="assets/phantom-youtube-pfp.png" alt="Phantom — the OC: purple top hat with a buckle band, wild spiky purple hair, spiral heterochromia eyes (purple and green), zigzag grin, purple suit and bowtie, gold star pin and chain" style="width:min(320px,80vw);border-radius:20px;border:4px solid #000;box-shadow:var(--shadow-sm)">
+      <h2 class="spray" style="margin-bottom:0">PHANTOM</h2>
+      <p class="tag-font" style="color:var(--gold);margin-top:2px">the star of the zone ⭐</p>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">🎮 character select</h3>
+      <div class="kv"><span>NAME</span><b>Phantom_Zero613</b></div>
+      <div class="kv"><span>CLASS</span><b>FNF cover creator</b></div>
+      <div class="kv"><span>SIGNATURE</span><b>character-crossover covers</b></div>
+      <div class="kv"><span>SERIES</span><b>17Bucks · Vs. Hex · Baddies Reloaded</b></div>
+      <div class="kv"><span>REGULARS</span><b>Lily · Hex · Cassette Girl</b></div>
+      <div class="kv"><span>DEBUT</span><b>TBA</b></div>
+      <div class="kv"><span>FAN NAME</span><b>TBA — y'all are picking it 👀</b></div>
+      <div class="kv"><span>HASHTAGS</span><b>TBA</b></div>
+      <p class="small muted">Real talk: I'm not a business man, I'm a YouTuber who loves this game and its characters. This site is my own little stage — thanks for pulling up. 💜</p>
+    </div>
+  </div>
+  <div class="drip"></div>
+  <div class="card">
+    <h3 style="margin-top:0">🤝 collab with me</h3>
+    <p class="small muted">Got a cover idea, a sprite, a song? The collab form is LIVE (same free pipeline — lands in my sheet, triaged from my Desk, NO public email shown anywhere). Discord DMs work too.</p>
+    <p style="margin-bottom:0"><a class="btn" href="https://docs.google.com/forms/d/e/1FAIpQLSfjgBA-uxu2cl_bPFzaiNx4Mu_CkXyctwnrGnOOFtzZKEm2vA/viewform" target="_blank" rel="noopener">pitch a collab ↗</a> <a class="btn ghost" href="https://discord.gg/5aNyYs8jt" target="_blank" rel="noopener">join the Discord ↗</a></p>
+  </div>
+</section>
+
+<!-- ================= SOCIALS ================= -->
+<section class="page" id="page-socials">
+  <h1 class="spray">🔗 my socials</h1>
+  <p class="muted" style="font-weight:700">Everywhere I actually post. (No Instagram, no email card — by choice.)</p>
+  <div class="grid c2">
+    <a class="card" href="https://www.youtube.com/@phantom_zero613" target="_blank" rel="noopener" style="text-decoration:none;color:var(--paper)">
+      <h3 style="margin:0">▶️ YouTube — @phantom_zero613</h3><p class="muted" style="margin:4px 0 0">the main stage. covers, Shorts, premieres.</p></a>
+    <a class="card" href="https://www.tiktok.com/@phantom_zero613" target="_blank" rel="noopener" style="text-decoration:none;color:var(--paper)">
+      <h3 style="margin:0">🎵 TikTok — @phantom_zero613</h3><p class="muted" style="margin:4px 0 0">FNF clips and quick hits.</p></a>
+    <a class="card" href="https://discord.gg/5aNyYs8jt" target="_blank" rel="noopener" style="text-decoration:none;color:var(--paper)">
+      <h3 style="margin:0">💬 Discord — my server</h3><p class="muted" style="margin:4px 0 0">the hangout. fastest way to reach me.</p></a>
+    <a class="card" href="https://www.twitch.tv/phantom_zero613" target="_blank" rel="noopener" style="text-decoration:none;color:var(--paper)">
+      <h3 style="margin:0">🟣 Twitch — phantom_zero613</h3><p class="muted" style="margin:4px 0 0">streams when they happen.</p></a>
+    <a class="card" href="https://gamebanana.com/members/4732962" target="_blank" rel="noopener" style="text-decoration:none;color:var(--paper)">
+      <h3 style="margin:0">🍌 GameBanana — Phantom_Zero613</h3><p class="muted" style="margin:4px 0 0">where the playable files live.</p></a>
+  </div>
+  <div class="card" style="margin-top:16px;background:linear-gradient(120deg,#3a1470,#7a1030)">
+    <h3 style="margin-top:0">🍌 GAMEBANANA SPOTLIGHT</h3>
+    <p style="font-weight:700;margin:0">My playable drops host on GameBanana — free downloads, no paywalls, no funny business. The Resources page cards point straight at each release.</p>
+    <p style="margin-bottom:0"><button class="btn" data-goto="resources">see the releases →</button></p>
+  </div>
+</section>
+
+<!-- ================= RULES ================= -->
+<section class="page" id="page-rules">
+  <h1 class="spray">📜 credits &amp; rules</h1>
+  <div class="grid c2">
+    <div class="card">
+      <h3 style="margin-top:0">⭐ the credit roll</h3>
+      <div class="kv"><span>enoki</span><b>sprites / Fuka &amp; more</b></div>
+      <div class="kv"><span>shishi</span><b>sprites (Sayori, Natsuki…)</b></div>
+      <div class="kv"><span>juniorsaurio</span><b>sprites (Neru…)</b></div>
+      <div class="kv"><span>RazePlays5</span><b>Limu Lady + Momoi sprite remakes</b></div>
+      <div class="kv"><span>REY</span><b>Momo chromatic (Fondness)</b></div>
+      <div class="kv"><span>Cutephantom</span><b>Mora Bunny DWPs</b></div>
+      <div class="kv"><span>Toko</span><b>site librarian / moderator / this whole site</b></div>
+      <p class="small muted">Copy-paste credit line for anything of mine you use:<br><b style="color:var(--paper)">“Phantom_Zero613 — https://www.youtube.com/@phantom_zero613”</b></p>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">📏 fan rules</h3>
+      <ul style="font-weight:700;line-height:1.6;margin:0;padding-left:20px">
+        <li>✅ Play my covers, make stuff with the public assets, share the LINK all day.</li>
+        <li>🚫 Don't re-upload my files as your own. Don't sell them. Ever.</li>
+        <li>🚫 Private / permission-only sprites stay private — leaks are not content.</li>
+        <li>✅ Credit like the line on the left and we're good. 💜</li>
+      </ul>
+      <h3>🤖 AI rules for this site</h3>
+      <ul style="font-weight:700;line-height:1.6;margin:0;padding-left:20px">
+        <li>Other AIs may READ the public pages and link fans to me — that's it.</li>
+        <li>Read-only: no posting, uploading, changing, or deleting anything.</li>
+        <li>Files are not for re-uploading as anyone else's work.</li>
+        <li>My Desk and all holding areas are invisible to AIs. (See <a href="llms.txt">llms.txt</a>.)</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ================= NOTIFICATIONS ================= -->
+<section class="page" id="page-notifications">
+  <h1 class="spray">🔔 notifications</h1>
+  <p class="muted" style="font-weight:700">Get pinged when I drop something new. The list lives in a Google Sheet Toko manages for me — names + emails, nothing else, no selling your info, ever.</p>
+  <div class="grid c2">
+    <div class="card" style="text-align:center">
+      <img src="assets/welcome-card-a-graffiti-wall.webp" alt="Welcome card — graffiti wall design: ur IN!! plus ur free starter pack" style="border-radius:16px;border:3px solid #000">
+      <h3>what you get when you join 🎉</h3>
+      <p class="small muted" style="margin:0">This card lands in your inbox (by YOUR name — “yo [name] —”) with the free starter fan pack attached to the welcome. It's the Mora pack from Resources.</p>
+    </div>
+    <div class="card" style="text-align:center">
+      <img src="assets/premiere-card-a-wide.webp" alt="Premiere ping card frame — graffiti wall, widescreen" style="border-radius:16px;border:3px solid #000">
+      <h3>what a premiere ping looks like 🎬</h3>
+      <p class="small muted" style="margin:0">When I upload a premiere, this frame gets filled per-video: the REAL thumbnail inside the painted frame, the title in graffiti font, the date/time, your name up top, and the button goes to that premiere's own page.</p>
+    </div>
+  </div>
+  <div class="card flat" style="margin-top:16px">
+    <h3 style="margin-top:0">✍️ join the ping list</h3>
+    <p class="small muted">The signup form is LIVE (name + email → my Google Sheet). Two questions, that's it — no spam, ever. YouTube's own bell works too.</p>
+    <p style="margin-bottom:0"><a class="btn" href="https://docs.google.com/forms/d/e/1FAIpQLSeAGSZbhRNt9u-I3pHdUoFazHWgx7UbcizseheMqw5cYAdyWQ/viewform" target="_blank" rel="noopener">join the ping list ↗</a> <a class="btn ghost" href="https://www.youtube.com/@phantom_zero613?sub_confirmation=1" target="_blank" rel="noopener">sub + bell on YouTube ↗</a></p>
+  </div>
+</section>
+
+<!-- ================= DESK GATE ================= -->
+<section class="page" id="page-desk">
+  <div class="card" style="text-align:center;max-width:560px;margin:40px auto">
+    <img src="assets/sleepy-chibi-phantom.webp" alt="Sleepy chibi Phantom" style="width:220px;border-radius:18px;border:3px solid #000">
+    <h2 class="spray">nothing to see here 👀</h2>
+    <p class="muted" style="font-weight:700">My Desk — my private posting desk — doesn't exist for anybody but Phantom. No tab, no link, no trace. If you're Phantom: owner sign-in wiring lands with the launch setup.</p>
+    <p style="margin-bottom:0"><button class="btn" data-goto="home">← back home</button></p>
+  </div>
+</section>
+
+<!-- ================= 404 ================= -->
+<section class="page" id="page-lost">
+  <div class="card" style="text-align:center;max-width:560px;margin:40px auto">
+    <img src="assets/sleepy-chibi-phantom.webp" alt="Sleepy chibi Phantom, asleep with graffiti Zzz" style="width:250px;border-radius:18px;border:3px solid #000">
+    <h1 class="spray" style="font-size:3rem;margin:.2em 0">404</h1>
+    <p style="font-weight:800">this page is OUT COLD 😴 the link's broken or the page moved. Phantom's nappin' on guard duty, so…</p>
+    <p style="margin-bottom:0"><button class="btn" data-goto="home">🏠 go home</button> <button class="btn ghost" data-goto="videos">🎬 watch a cover</button></p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="checker"></div>
+  <div class="in">
+    <img src="assets/phantom-youtube-pfp.png" alt="" style="width:40px;height:40px;border-radius:10px;border:3px solid #000">
+    <div style="flex:1;min-width:220px">
+      <b>Phantom_Zero613</b> <span class="muted">— FNF covers &amp; playable drops. Site runs 100% free, forever. Old assets never get deleted, just Vaulted.</span>
+    </div>
+    <button class="btn ghost" data-goto="rules">📜 credits &amp; rules</button>
+    <a class="btn ghost" href="https://www.youtube.com/@phantom_zero613" target="_blank" rel="noopener">YouTube ↗</a>
+  </div>
+</footer>
+
+<!-- chibi companion -->
+<button id="chibi" aria-label="Chibi Phantom — tap to say hi">
+  <video id="chibi-vid" src="assets/chibi-phantom-idle-loop.mp4" autoplay muted loop playsinline></video>
+  <img id="chibi-xmas" src="assets/christmas-chibi-phantom.webp" alt="" style="display:none">
+</button>
+
+<!-- welcome popup -->
+<div class="overlay" id="welcome-pop" role="dialog" aria-modal="true" aria-label="Welcome">
+  <div class="sheet">
+    <button class="x" data-close="welcome-pop">✕</button>
+    <div class="checker" style="border-radius:8px;margin-bottom:12px"></div>
+    <img src="assets/welcome-card-a-graffiti-wall.webp" alt="Welcome to the Phantom Zone — graffiti wall card" style="border-radius:16px;border:3px solid #000">
+    <h2 class="spray">WELCOME IN! 🎉</h2>
+    <p style="font-weight:700">yo — first time here? this is my zone: covers up top, playable drops in Resources, and a wall with your name on it (once you spray it). Get pinged when I drop something new and the starter pack's yours.</p>
+    <p style="margin-bottom:0"><button class="btn" data-goto="notifications" data-close="welcome-pop">🔔 get pinged</button> <button class="btn ghost" data-close="welcome-pop">just lookin'</button></p>
+  </div>
+</div>
+
+<!-- bell popup -->
+<div class="overlay" id="bell-pop" role="dialog" aria-modal="true" aria-label="Notifications">
+  <div class="sheet">
+    <button class="x" data-close="bell-pop">✕</button>
+    <div class="checker" style="border-radius:8px;margin-bottom:12px"></div>
+    <h2 class="spray" style="transform:rotate(-2deg)">NOTIFICATIONS 👑</h2>
+    <div class="grid">
+      <div class="card flat"><b>★ NEW!</b> Christmas theme is LIVE 🎄 — whole site's in its December skin. <span class="muted small">Dev Log</span></div>
+      <div class="card flat"><b>📦</b> Playable Mora Bunny + Dwps imported to Resources. <span class="muted small">Resources</span></div>
+      <div class="card flat"><b>🧠</b> Suggestions got personal — picks remember you, on your device only. <span class="muted small">Videos</span></div>
+    </div>
+    <p style="margin-bottom:0"><button class="btn" data-goto="notifications" data-close="bell-pop">see all + get pinged →</button></p>
+  </div>
+</div>
+
+<!-- watch player -->
+<div class="overlay" id="player-pop" role="dialog" aria-modal="true" aria-label="Watch">
+  <div class="sheet wide">
+    <button class="x" data-close="player-pop">✕</button>
+    <h2 class="spray" id="player-title" style="font-size:1.5rem;margin-top:0">Latest uploads</h2>
+    <div class="player-frame"><iframe id="player-frame" title="YouTube player" src="" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+    <p class="small muted" id="player-note">Latest upload — fresh from the channel (my uploads playlist, right here on the site).</p>
+    <h3 class="spray" style="margin-bottom:6px">you might also rock with…</h3>
+    <div class="grid c3" id="player-suggest"></div>
+    <p style="margin-bottom:0"><button class="pill" id="player-fs">⛶ fullscreen</button> <span class="small muted">tip: double-tap the video for fullscreen too</span></p>
+  </div>
+</div>
+
+<!-- bench popup -->
+<div class="overlay" id="bench-pop" role="dialog" aria-modal="true" aria-label="Benched">
+  <div class="sheet" style="text-align:center;border-color:var(--red)">
+    <video id="bench-vid" src="assets/chibi-headshake-loop-v5.mp4" muted loop playsinline style="width:230px;border-radius:16px;border:3px solid #000"></video>
+    <h2 class="spray">nuh-uh 🚫</h2>
+    <p style="font-weight:800">you're benched from posting for today. you can still look around — come back tomorrow and we good.</p>
+    <p class="tag-font" style="font-size:1.5rem;color:var(--red);background:#170b2c;border:3px solid #000;border-radius:12px;padding:8px;transform:rotate(-2deg)">REASON: THREATS IN THE CHAT</p>
+    <p style="margin-bottom:0"><button class="btn ghost" data-close="bench-pop">aight, my bad</button></p>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script type="module">
+import { suggestFor, suggestPersonal, emptyProfile } from "./js/suggest.js";
+
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const PALETTE = ["#2ea8ff","#ffd166","#ff4757","#3dff7a","#a855ff"];
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} },
+  del(k){ try{ localStorage.removeItem(k); }catch(e){} }
+};
+function toast(msg){ const t = $("#toast"); t.textContent = msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"), 2600); }
+
+/* ---------- routing ---------- */
+const PAGES = ["home","videos","feed","devlog","community","wall","resources","about","socials","rules","notifications","desk","lost"];
+function goto(page){
+  if(!PAGES.includes(page)) page = "lost";
+  $$(".page").forEach(p => p.classList.toggle("active", p.id === "page-"+page));
+  $$("#tabs .tab").forEach(t => t.classList.toggle("active", t.dataset.goto === page));
+  history.replaceState(null, "", page === "home" ? " " : "#"+page);
+  window.scrollTo({top:0, behavior:"instant"});
+}
+document.addEventListener("click", e => {
+  const g = e.target.closest("[data-goto]");
+  if(g){ goto(g.dataset.goto); }
+  const c = e.target.closest("[data-close]");
+  if(c){ $("#"+c.dataset.close).classList.remove("open"); if(c.dataset.close==="bench-pop"){ const v=$("#bench-vid"); v.pause(); } }
+});
+function routeFromHash(){ const h = location.hash.replace("#",""); if(h) goto(h); }
+window.addEventListener("hashchange", routeFromHash);
+
+/* ---------- overlays ---------- */
+function openPop(id){ $("#"+id).classList.add("open"); }
+$$(".overlay").forEach(o => o.addEventListener("click", e => { if(e.target === o){ o.classList.remove("open"); const v=$("#bench-vid"); if(v) v.pause(); } }));
+document.addEventListener("keydown", e => { if(e.key === "Escape") $$(".overlay.open").forEach(o => o.classList.remove("open")); });
+$("#bell-btn").addEventListener("click", () => { openPop("bell-pop"); $("#bell-dot").style.display = "none"; });
+
+/* ---------- christmas lights ---------- */
+(function lights(){
+  const top = $("#lights-top");
+  for(let i=0;i<30;i++){ const b = document.createElement("i"); const c = PALETTE[i%PALETTE.length]; b.style.background = c; b.style.color = c; top.appendChild(b); }
+  const g = $("#tree-bulbs");
+  if(g){
+    const NS = "http://www.w3.org/2000/svg";
+    const spots = [[140,66],[112,96],[168,96],[96,140],[140,146],[184,140],[76,196],[118,204],[162,204],[204,196],[64,262],[108,272],[152,268],[196,272],[238,262],[140,240]];
+    spots.forEach(([x,y],i)=>{ const c = document.createElementNS(NS,"circle"); const col = PALETTE[i%PALETTE.length];
+      c.setAttribute("cx",x); c.setAttribute("cy",y); c.setAttribute("r",6.5); c.setAttribute("fill",col);
+      c.setAttribute("stroke","#000"); c.setAttribute("stroke-width","2"); c.setAttribute("class","bulb"); c.style.color = col; g.appendChild(c); });
+  }
+})();
+
+/* ---------- snow ---------- */
+const snow = { on:false, flakes:[], raf:null };
+function snowInit(){
+  const cv = $("#snow"), ctx = cv.getContext("2d");
+  const fit = () => { cv.width = innerWidth; cv.height = innerHeight; };
+  fit(); addEventListener("resize", fit);
+  snow.flakes = Array.from({length:90}, () => ({ x:Math.random()*cv.width, y:Math.random()*cv.height, r:1+Math.random()*2.4, s:.4+Math.random()*1.1, p:Math.random()*6.28 }));
+  const step = () => {
+    if(!snow.on) return;
+    ctx.clearRect(0,0,cv.width,cv.height); ctx.fillStyle = "rgba(255,255,255,.85)";
+    for(const f of snow.flakes){ f.y += f.s; f.x += Math.sin(f.p += .01)*.4; if(f.y > cv.height+4){ f.y = -4; f.x = Math.random()*cv.width; }
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.29); ctx.fill(); }
+    snow.raf = requestAnimationFrame(step);
+  };
+  snow.start = () => { if(!snow.on){ snow.on = true; step(); } };
+  snow.stop = () => { snow.on = false; if(snow.raf) cancelAnimationFrame(snow.raf); ctx.clearRect(0,0,cv.width,cv.height); };
+}
+snowInit();
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function applySeasonal(on){
+  document.body.classList.toggle("seasonal", on);
+  $("#seasonal-toggle").setAttribute("aria-checked", String(on));
+  $("#seasonal-state").textContent = on ? "ON" : "OFF";
+  $("#hero-chibi").src = on ? "assets/christmas-chibi-phantom.webp" : "assets/chibi-phantom-welcome-v2.webp";
+  $("#chibi-vid").style.display = on ? "none" : "";
+  $("#chibi-xmas").style.display = on ? "" : "none";
+  if(on && !reduced && !document.body.classList.contains("no-motion") && !document.hidden) snow.start(); else snow.stop();
+  store.set("pz613-seasonal", on);
+}
+$("#seasonal-toggle").addEventListener("click", () => {
+  const on = !document.body.classList.contains("seasonal");
+  applySeasonal(on); toast(on ? "🎄 Christmas mode ON" : "Christmas mode off — see u in December 🎄");
+});
+$("#chill-toggle").addEventListener("click", (e) => {
+  const btn = e.currentTarget, on = btn.getAttribute("aria-checked") !== "true";
+  btn.setAttribute("aria-checked", String(on));
+  document.body.classList.toggle("no-motion", on);
+  if(on){ snow.stop(); $("#chibi-vid").pause(); } else { $("#chibi-vid").play().catch(()=>{}); applySeasonal(document.body.classList.contains("seasonal")); }
+});
+document.addEventListener("visibilitychange", () => { if(document.hidden) snow.stop(); else applySeasonal(document.body.classList.contains("seasonal")); });
+applySeasonal(store.get("pz613-seasonal", true));
+
+/* ---------- chibi companion ---------- */
+const chibiVid = $("#chibi-vid");
+$("#chibi").addEventListener("click", () => {
+  if(document.body.classList.contains("seasonal")){ toast("🎅 santa phantom says hi!!"); return; }
+  chibiVid.src = "assets/chibi-phantom-loop-seamless.mp4"; chibiVid.loop = false; chibiVid.play().catch(()=>{});
+  toast("👋 yo!!");
+  chibiVid.onended = () => { chibiVid.src = "assets/chibi-phantom-idle-loop.mp4"; chibiVid.loop = true; chibiVid.play().catch(()=>{}); };
+});
+if(reduced){ chibiVid.removeAttribute("autoplay"); chibiVid.pause(); }
+
+/* ---------- catalog + suggestions ---------- */
+let CATALOG = [], BY_TITLE = new Map();
+let profile = Object.assign(emptyProfile(), store.get("pz613-profile-v1", {}));
+function saveProfile(){ store.set("pz613-profile-v1", profile); }
+const HUES = [262, 205, 140, 315, 20, 175];
+function hueFor(title){ let h=0; for(const ch of title) h=(h*31+ch.charCodeAt(0))%360; return HUES[h%HUES.length]; }
+function cardHTML(e, why){
+  const hue = hueFor(e.title);
+  const soon = e.status === "upcoming";
+  return `<button class="vcard" data-watch-title="${e.title.replace(/"/g,"&quot;")}">
+    <span class="thumb" style="background:linear-gradient(135deg,hsl(${hue} 85% 42%),hsl(${(hue+70)%360} 90% 30%))">
+      <span class="play"><svg viewBox="0 0 24 24"><path d="M6 3l16 9-16 9z"/></svg></span>
+      ${soon ? '<span class="badge soon" style="position:absolute;top:8px;left:8px">COMING SOON</span>' : '<span class="badge new" style="position:absolute;top:8px;left:8px">NEW</span>'}
+    </span>
+    <span class="body"><h3>${e.title}</h3>
+      <span class="chips">${(e.characters||[]).map(c=>`<span class="chip">${c}</span>`).join("")}${e.series?`<span class="chip">${e.series}</span>`:""}${e.song?`<span class="chip">♪ ${e.song}</span>`:""}</span>
+      ${why ? `<span class="why">💡 ${why}</span>` : ""}
+    </span></button>`;
+}
+function whyFor(a, b){
+  const shared = (a.characters||[]).filter(c => (b.characters||[]).includes(c));
+  if(shared.length) return "same crew: " + shared.join(" + ");
+  if(a.series && a.series === b.series) return "same series: " + a.series;
+  const tags = (a.tags||[]).filter(t => (b.tags||[]).includes(t));
+  if(tags.length) return "same vibe: " + tags.join(", ");
+  return "picked for you";
+}
+function renderVideos(){
+  const pub = CATALOG.filter(e => e.kind !== "series"), all = CATALOG;
+  $("#catalog-grid").innerHTML = all.map(e => cardHTML(e)).join("") || '<p class="muted">catalog failed to load — check back in a sec 😅</p>';
+  $("#home-row").innerHTML = pub.slice(0,3).map(e => cardHTML(e)).join("");
+  renderPersonal();
+  // picked-for-you: personal picks if we have any, else picks off the signature cover
+  const anchor = BY_TITLE.get("Zombie-Love but Lily and Void Sing It!") || pub[0];
+  let picks = suggestPersonal(profile, CATALOG, 3);
+  let whyMap = new Map();
+  if(!picks.length && anchor){ picks = suggestFor(anchor, CATALOG, 3); picks.forEach(p => whyMap.set(p.entry.title, whyFor(anchor, p.entry))); }
+  $("#picked-row").innerHTML = picks.map(p => cardHTML(p.entry, whyMap.get(p.entry.title) || "fits ur taste")).join("") || '<p class="muted">watch a cover and the picks wake up 👀</p>';
+  renderCrew();
+}
+function renderPersonal(){
+  const picks = suggestPersonal(profile, CATALOG, 3);
+  $("#personal-row").innerHTML = picks.length
+    ? picks.map(p => cardHTML(p.entry, "fits ur taste")).join("")
+    : '<p class="muted" style="grid-column:1/-1">nothing yet — open a cover and this row learns what u like. it remembers on THIS device only.</p>';
+}
+function renderCrew(){
+  const chars = [...new Set(CATALOG.flatMap(e => e.characters||[]))].sort();
+  $("#fav-crew").innerHTML = chars.map(c => `<button class="chip fav ${profile.favorites.includes(c)?"on":""}" data-fav="${c}">${profile.favorites.includes(c)?"❤️":"🤍"} ${c}</button>`).join("");
+}
+document.addEventListener("click", e => {
+  const f = e.target.closest("[data-fav]");
+  if(f){
+    const c = f.dataset.fav;
+    profile.favorites = profile.favorites.includes(c) ? profile.favorites.filter(x => x !== c) : [...profile.favorites, c];
+    saveProfile(); renderVideos(); toast(profile.favorites.includes(c) ? `❤️ ${c} faved — their covers climb ur picks` : `${c} unfaved`);
+    return;
+  }
+  const w = e.target.closest("[data-watch-title]");
+  if(w){ openPlayer(BY_TITLE.get(w.dataset.watchTitle)); }
+  const wc = e.target.closest("[data-watch]");
+  if(wc){ openPlayer(null); }
+});
+$("#forget-me").addEventListener("click", () => { profile = emptyProfile(); saveProfile(); renderVideos(); toast("🧹 wiped — the site forgot u. fresh start!"); });
+
+/* ---------- player ---------- */
+const UPLOADS = "https://www.youtube-nocookie.com/embed/videoseries?list=UU6_Ftv0XQJhVyE3C4p73oBQ";
+function openPlayer(entry){
+  $("#player-title").textContent = entry ? entry.title : "Latest uploads — fresh from the channel";
+  $("#player-frame").src = UPLOADS;
+  $("#player-note").textContent = entry
+    ? "Rolling my uploads playlist — this cover lives on my YouTube. Watching it here still teaches ur picks (on ur device only)."
+    : "Latest upload — fresh from the channel (my uploads playlist, right here on the site).";
+  if(entry){
+    profile.history = [...profile.history.filter(t => t !== entry.title), entry.title].slice(-24);
+    saveProfile();
+    const picks = suggestFor(entry, CATALOG, 3);
+    $("#player-suggest").innerHTML = picks.length
+      ? picks.map(p => cardHTML(p.entry, whyFor(entry, p.entry))).join("")
+      : '<p class="muted">no picks for this one yet — the catalog grows with every drop 📚</p>';
+    renderPersonal();
+  } else {
+    $("#player-suggest").innerHTML = suggestPersonal(profile, CATALOG, 3).map(p => cardHTML(p.entry, "fits ur taste")).join("") || '<p class="muted">open a cover from the catalog and picks show up here 👀</p>';
+  }
+  openPop("player-pop");
+}
+$("#player-fs").addEventListener("click", () => { const f = $(".player-frame"); if(f.requestFullscreen) f.requestFullscreen(); });
+$(".player-frame").addEventListener("dblclick", () => { const f = $(".player-frame"); if(f.requestFullscreen) f.requestFullscreen(); });
+document.addEventListener("click", e => { if(e.target.closest("[data-close='player-pop']")) $("#player-frame").src = ""; });
+
+/* ---------- reactions & likes (this tab only) ---------- */
+document.addEventListener("click", e => {
+  const r = e.target.closest(".react");
+  if(r){ const s = r.querySelector("span"); s.textContent = Number(s.textContent) + 1; r.style.transform = "scale(1.12)"; setTimeout(()=>r.style.transform="", 150); return; }
+  const l = e.target.closest(".like-btn");
+  if(l){ const on = l.classList.toggle("liked"); const s = l.querySelector("span"); s.textContent = Math.max(0, Number(s.textContent) + (on?1:-1)); l.firstChild.textContent = on ? "💗 Like " : "🤍 Like "; return; }
+  const sh = e.target.closest(".share-btn");
+  if(sh){ toast("🔗 on the real wall, share copies the post + my channel link"); }
+});
+
+/* ---------- cuss swap demo ---------- */
+const CUSS = ["damn","hell","shit","fuck","bitch","ass","crap","bastard","dick","piss","whore","slut"];
+const CUSS_RE = new RegExp("\\b(" + CUSS.join("|") + ")\\b", "gi");
+$("#swap-input").addEventListener("input", e => {
+  const out = $("#swap-output");
+  const esc = e.target.value.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+  out.innerHTML = esc.replace(CUSS_RE, '<img class="swap-emoji" src="assets/cuss-swap-emoji-b-oops.webp" alt="(swapped)">') || "(start typing…)";
+});
+
+/* ---------- bench demo (from the rules card) ---------- */
+(function(){
+  const card = $("#page-community .card");
+  if(!card) return;
+  const b = document.createElement("button");
+  b.className = "pill"; b.style.marginTop = "12px"; b.textContent = "🧪 demo: see what a benched poster gets";
+  b.addEventListener("click", () => { openPop("bench-pop"); const v = $("#bench-vid"); v.currentTime = 0; v.play().catch(()=>{}); });
+  card.appendChild(b);
+})();
+
+/* ---------- search ---------- */
+let RELEASES = [];
+function searchAll(q){
+  q = q.trim().toLowerCase(); if(!q) return [];
+  const vids = CATALOG.filter(e => e.title.toLowerCase().includes(q) || (e.characters||[]).some(c => c.toLowerCase().includes(q)))
+    .map(e => ({ kind:"VIDEO", title:e.title, sub:(e.characters||[]).join(", ") || e.series || "cover", go:() => { goto("videos"); openPlayer(e); } }));
+  const rels = RELEASES.filter(r => r.title.toLowerCase().includes(q))
+    .map(r => ({ kind:"DOWNLOAD", title:r.title, sub:"on GameBanana", go:() => goto("resources") }));
+  return [...vids, ...rels];
+}
+const sInput = $("#search-input"), sBox = $("#search-results");
+sInput.addEventListener("input", () => {
+  const res = searchAll(sInput.value);
+  if(!sInput.value.trim()){ sBox.classList.remove("open"); sBox.innerHTML = ""; return; }
+  sBox.innerHTML = res.length
+    ? res.map((r,i) => `<h4>${r.kind}</h4><button class="sr-row" data-sr="${i}">🎬 <span>${r.title}<small>${r.sub}</small></span></button>`).join("")
+    : `<div style="text-align:center;padding:10px"><img src="assets/sleepy-chibi-phantom.webp" alt="" style="width:90px;border-radius:12px"><p class="muted" style="margin:4px 0 0;font-weight:800">nothin' by that name yet 😴</p></div>`;
+  sBox.classList.add("open");
+  $$("[data-sr]", sBox).forEach((b,i) => b.addEventListener("click", () => { sBox.classList.remove("open"); res[i].go(); }));
+});
+document.addEventListener("click", e => { if(!e.target.closest(".search-wrap")) sBox.classList.remove("open"); });
+
+/* ---------- welcome popup (first visit) ---------- */
+if(!store.get("pz613-seen", false)){ setTimeout(() => openPop("welcome-pop"), 700); store.set("pz613-seen", true); }
+
+/* ---------- load data ---------- */
+Promise.all([
+  fetch("data/catalog.json").then(r => r.json()).catch(() => null),
+  fetch("data/releases.json").then(r => r.json()).catch(() => null)
+]).then(([cat, rel]) => {
+  if(cat && Array.isArray(cat.entries)){ CATALOG = cat.entries; BY_TITLE = new Map(CATALOG.map(e => [e.title, e])); }
+  if(rel && Array.isArray(rel.releases)) RELEASES = rel.releases;
+  renderVideos();
+  routeFromHash();
+});
+</script>
+</body>
+</html>
