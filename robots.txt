@@ -1,0 +1,19 @@
+# robots.txt — Phantom_Zero613
+# Public pages: readable by everyone, including AI crawlers, under the
+# read-only rules in llms.txt (read + link back with credit; never
+# post, upload, change, or re-upload files as anyone else's work).
+
+User-agent: *
+Allow: /
+Allow: /llms.txt
+Allow: /data/catalog.json
+Allow: /data/releases.json
+
+# Admin / private surfaces are not public. There is no admin path on
+# this static host yet (owner sign-in arrives at launch setup); these
+# rules are in place ahead of it.
+Disallow: /desk
+Disallow: /admin
+Disallow: /holding
+
+Sitemap: https://phanromzerox.github.io/sitemap.xml

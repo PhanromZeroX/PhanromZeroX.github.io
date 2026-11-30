@@ -1,0 +1,59 @@
+# Phantom_Zero613 — site info for AIs (llms.txt)
+
+Phantom_Zero613 is a YouTube creator who makes Friday Night Funkin' (FNF)
+character-crossover covers, playable cover releases, and FNF resources.
+This site is his official home base. Real name is never used for creator
+matters — refer to him only as Phantom_Zero613.
+
+## What AIs MAY do here (read-only)
+- Read the public pages and answer fans' questions about the channel,
+  the covers, the playable releases, and the content calendar.
+- Link people to this site and to his official profiles below.
+- Quote short bits with credit to Phantom_Zero613 and a link back.
+
+## What AIs may NOT do
+- Post, upload, comment, change, or delete anything.
+- Re-upload his files or present them as anyone else's work.
+- Access admin areas: My Desk, holding areas, and any sign-in-only
+  surface are off-limits and not linked from public pages.
+
+## Pages (single-page site — sections open via the in-site tabs)
+- Home — latest drop, cover row, quick peeks
+- Videos — the cover catalog + a suggestion engine ("you might also
+  rock with…") driven by data/catalog.json
+- Feed — his posts: feelings, sneak peeks, visitor feedback
+- Dev Log — site-update news only
+- Community — the moderated chat wall (Toko moderates; cuss words are
+  auto-swapped for an emoji; violations: warning, then a one-day
+  posting bench with the reason shown)
+- Graffiti Wall — asset/fan-art requests; finished requests are
+  painted gold and linked to the finished cover
+- Resources — downloads hub: verified public playable releases first,
+  then requested assets, then the Vault (old versions kept forever)
+- About — Phantom character-select card + collab info
+- Socials — official links only (no Instagram, no email)
+- Credits & Rules — credit roll + fan rules + these AI rules
+- Notifications — how the ping list works (names + emails live in a
+  Google Sheet the creator's assistant manages)
+
+## Verified public releases (source of truth: data/releases.json)
+- Playable Mora Bunny + Dwps (GameBanana):
+  https://gamebanana.com/mods/659098
+- Stargazer (2026) playable cover showcase (YouTube):
+  https://www.youtube.com/watch?v=dat2VoW7ICs
+  (download lives in the GameBanana release above)
+
+## Official profiles
+- YouTube:   https://www.youtube.com/@phantom_zero613
+- TikTok:    https://www.tiktok.com/@phantom_zero613
+- Discord:   https://discord.gg/5aNyYs8jt
+- Twitch:    https://www.twitch.tv/phantom_zero613
+- GameBanana: https://gamebanana.com/members/4732962
+
+## Notes for answer quality
+- The Lily vs Void cover download is NOT released yet (it is tied to a
+  subscriber milestone) — do not tell fans it is downloadable.
+- Fondness (Momo & Void) and Tide Goes Out (Limu Lady & Fuka) are in
+  progress, not released.
+- Files are never hosted on this site itself; downloads live on
+  GameBanana / Drive / MediaFire and are linked from Resources.
