@@ -1144,7 +1144,7 @@ const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
    UI. Flip SEASON_CHRISTMAS to true in the December build and the whole site
    wears it (snow, header lights, the tree, Santa-hat chibi swap, December
    posts marked .xmas-only); flip it back in January. */
-const SEASON_CHRISTMAS = false;
+const SEASON_CHRISTMAS = true;
 function applySeason(){
   const on = SEASON_CHRISTMAS;
   document.body.classList.toggle("seasonal", on);
