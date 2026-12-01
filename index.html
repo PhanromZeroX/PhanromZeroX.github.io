@@ -72,13 +72,16 @@ img{max-width:100%}
 #snow{position:fixed; inset:0; z-index:60; pointer-events:none; display:none}
 body.seasonal #snow{display:block}
 body.no-motion #bgwall .doodle{animation:none}
+/* while the visitor is actively scrolling, freeze the drifting doodles —
+   the scroll itself is the motion that matters in that moment */
+body.scrolling #bgwall .doodle{animation-play-state:paused}
 @media (prefers-reduced-motion: reduce){
   #bgwall .doodle{animation:none}
   html{scroll-behavior:auto}
 }
 
 /* ---------- header ---------- */
-header.site{position:relative; z-index:50; background:rgba(20,9,40,.92); backdrop-filter:blur(8px)}
+header.site{position:relative; z-index:50; background:#140928}
 .checker{height:12px; background:repeating-conic-gradient(#0d0618 0% 25%, #f6efff 0% 50%) 0 0/24px 24px; border-bottom:3px solid #000}
 .xmas-lights{display:none; gap:14px; justify-content:center; padding:4px 0 0}
 body.seasonal .xmas-lights{display:flex}
@@ -106,7 +109,7 @@ body.seasonal .xmas-lights{display:flex}
 .sr-row:hover{background:rgba(176,0,255,.18)}
 .sr-row small{display:block; color:var(--muted); font-weight:700}
 nav.tabs{position:sticky; top:0; z-index:50; display:flex; flex-wrap:wrap; justify-content:center; gap:8px;
-  padding:10px 14px 14px; background:rgba(20,9,40,.95); backdrop-filter:blur(8px);
+  padding:10px 14px 14px; background:#140928;
   border-bottom:4px solid #000; box-shadow:0 4px 0 rgba(176,0,255,.35)}
 nav.tabs::-webkit-scrollbar{display:none}
 /* phone: once the bar is stuck it compacts to one swipeable row so it
@@ -212,7 +215,8 @@ body.seasonal #xmas-tree{display:block}
 
 /* ---------- video cards ---------- */
 .vcard{background:linear-gradient(180deg,#2e1657,#22103f); border:3px solid #000; border-radius:var(--radius); overflow:hidden;
-  box-shadow:var(--shadow-sm); text-align:left; color:var(--paper); padding:0; width:100%; transition:transform .12s}
+  box-shadow:var(--shadow-sm); text-align:left; color:var(--paper); padding:0; width:100%; transition:transform .12s;
+  content-visibility:auto; contain-intrinsic-size:auto 250px}
 .vcard:hover{transform:translateY(-3px) rotate(-.4deg)}
 .vcard .thumb{height:118px; display:grid; place-items:center; border-bottom:3px solid #000; position:relative}
 .vcard .thumb .play{width:52px; height:52px; border-radius:50%; background:rgba(13,6,24,.72); border:3px solid #fff; display:grid; place-items:center}
@@ -245,7 +249,7 @@ body.seasonal #xmas-tree{display:block}
 .pill.liked{background:var(--magenta)}
 
 /* ---------- resources ---------- */
-.res-card{display:flex; flex-direction:column; gap:8px}
+.res-card{display:flex; flex-direction:column; gap:8px; content-visibility:auto; contain-intrinsic-size:auto 330px}
 .res-card .dl{margin-top:auto}
 .vault{opacity:.92}
 input[type=text],input[type=email],textarea,select{width:100%; padding:11px 13px; border-radius:12px; border:3px solid #000;
@@ -1121,15 +1125,34 @@ $("#bell-btn").addEventListener("click", () => { openPop("bell-pop"); $("#bell-d
   }
 })();
 
+/* ---------- scroll activity ----------
+   One passive listener tracks "the visitor is scrolling right now". The
+   snow painter skips its full-screen repaint while a scroll is in flight
+   (that repaint, composited over the moving page every frame, was the big
+   scroll-stutter cost on mid-range phones) and the doodles freeze via the
+   body.scrolling class. Everything resumes on its own ~180ms after the
+   scroll settles — nothing is ever switched off for good here. */
+let pzScrollUntil = 0, pzScrollTimer = 0;
+addEventListener("scroll", () => {
+  pzScrollUntil = performance.now() + 180;
+  document.body.classList.add("scrolling");
+  clearTimeout(pzScrollTimer);
+  pzScrollTimer = setTimeout(() => document.body.classList.remove("scrolling"), 180);
+}, { passive: true });
+
 /* ---------- snow ---------- */
 const snow = { on:false, flakes:[], raf:null };
 function snowInit(){
   const cv = $("#snow"), ctx = cv.getContext("2d");
-  const fit = () => { cv.width = innerWidth; cv.height = innerHeight; };
+  /* render at 3/4 resolution and let CSS stretch it to the screen: flakes
+     are 1–3px dots, the softness is invisible, and the per-frame repaint
+     covers ~44% fewer pixels */
+  const fit = () => { cv.width = Math.round(innerWidth * .75); cv.height = Math.round(innerHeight * .75); };
   fit(); addEventListener("resize", fit);
   snow.flakes = Array.from({length:90}, () => ({ x:Math.random()*cv.width, y:Math.random()*cv.height, r:1+Math.random()*2.4, s:.4+Math.random()*1.1, p:Math.random()*6.28 }));
   const step = () => {
     if(!snow.on) return;
+    if(performance.now() < pzScrollUntil){ snow.raf = requestAnimationFrame(step); return; }
     ctx.clearRect(0,0,cv.width,cv.height); ctx.fillStyle = "rgba(255,255,255,.85)";
     for(const f of snow.flakes){ f.y += f.s; f.x += Math.sin(f.p += .01)*.4; if(f.y > cv.height+4){ f.y = -4; f.x = Math.random()*cv.width; }
       ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.29); ctx.fill(); }
@@ -1157,24 +1180,32 @@ function applySeason(){
 /* ===== automatic background calm — no switch, condition-based =====
    The site calms its own background when a device is struggling:
    (1) prefers-reduced-motion → fully calm; (2) low device memory / CPU cores
-   → start calmed; (3) sustained low frame rate (<~30fps across two ~2.5s
-   windows) → step the animation down automatically; (4) tab hidden → snow
+   → start calmed; (3) sustained low frame rate (1s windows, judged on
+   scrolling time too — see the watcher below) → step the animation down
+   automatically; (4) tab hidden → snow
    pauses (visibility handler below) and CSS/rAF motion halts with the tab. */
 function setCalm(on){ document.body.classList.toggle("no-motion", on); document.documentElement.style.scrollBehavior = on ? "auto" : ""; if(on) snow.stop(); }
 if(reduced) setCalm(true);
 else if((navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2)) setCalm(true);
 else {
-  let frames = 0, last = performance.now(), lowWindows = 0;
+  /* Watch in 1s windows and judge only the time spent scrolling (plus a
+     plain overall check). The old watcher averaged ALL frames over 2.5s
+     windows: a phone that idles at 60fps but janks in bursts while
+     scrolling averaged ~50fps and never tripped the <30fps line, so calm
+     mode effectively never engaged on exactly the phones that needed it. */
+  let frames = 0, last = performance.now(), lowWindows = 0, scrollFrames = 0, scrollLow = 0;
   (function fpsWatch(now){
     if(document.body.classList.contains("no-motion")) return;
     requestAnimationFrame(fpsWatch);
     frames++;
+    if(performance.now() < pzScrollUntil) scrollFrames++;
     const t = now || performance.now();
-    if(t - last >= 2500){
+    if(t - last >= 1000){
       const fps = frames * 1000 / (t - last);
-      lowWindows = fps < 30 ? lowWindows + 1 : 0;
-      if(lowWindows >= 2){ setCalm(true); return; }
-      frames = 0; last = t;
+      lowWindows = fps < 35 ? lowWindows + 1 : 0;
+      if(scrollFrames >= 20) scrollLow = (scrollFrames * 1000 / (t - last)) < 35 ? scrollLow + 1 : 0;
+      if(lowWindows >= 3 || scrollLow >= 2){ setCalm(true); return; }
+      frames = 0; scrollFrames = 0; last = t;
     }
   })();
 }
