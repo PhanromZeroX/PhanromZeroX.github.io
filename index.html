@@ -232,6 +232,7 @@ body.seasonal #xmas-tree{display:block}
 .reacts{display:flex; gap:8px; margin-top:10px}
 .react{border:2.5px solid #000; background:#1c0d36; color:var(--paper); border-radius:999px; padding:4px 12px; font-weight:900; box-shadow:0 2px 0 rgba(0,0,0,.45)}
 .react:active{transform:translateY(2px); box-shadow:none}
+.react.on{background:var(--magenta); color:#fff}
 
 /* ---------- chat wall ---------- */
 .bubble{max-width:82%; padding:12px 14px; border:3px solid #000; border-radius:18px; box-shadow:var(--shadow-sm); position:relative; background:#33196a}
@@ -481,7 +482,7 @@ if(matchMedia("(prefers-reduced-motion: reduce)").matches) window.__pzHideLoad()
       <div>
         <h3>Phantom_Zero613 <span class="badge gold">★ PHANTOM</span></h3>
         <p style="margin:0">the site is LIVE live 🎉 after all that building… she's up. covers, downloads, the wall, everything. go poke around and tell me what u think — feedback box is open on this page fr</p>
-        <div class="reacts"><button class="react">❤️ <span>0</span></button><button class="react">⭐ <span>0</span></button><button class="react">🔥 <span>0</span></button></div>
+        <div class="reacts"><button class="react" data-rk="site-live:heart">❤️ <span>0</span></button><button class="react" data-rk="site-live:star">⭐ <span>0</span></button><button class="react" data-rk="site-live:fire">🔥 <span>0</span></button></div>
       </div>
     </article>
     <article class="card post">
@@ -490,7 +491,7 @@ if(matchMedia("(prefers-reduced-motion: reduce)").matches) window.__pzHideLoad()
         <h3>Phantom_Zero613 <span class="badge gold">★ PHANTOM</span></h3>
         <p style="margin:0">sneak peek 👀 next cover cookin: <b>Tide Goes Out</b> — Limu Lady &amp; Fuka. it's comin together y'all, stay tuned 🌊</p>
         <p><img src="assets/sleepy-chibi-phantom.webp" alt="Sneak peek art (blurred on purpose)" style="width:220px;border-radius:14px;border:3px solid #000;filter:blur(3px) saturate(1.2)"></p>
-        <div class="reacts"><button class="react">❤️ <span>0</span></button><button class="react">⭐ <span>0</span></button><button class="react">🔥 <span>0</span></button></div>
+        <div class="reacts"><button class="react" data-rk="tide-peek:heart">❤️ <span>0</span></button><button class="react" data-rk="tide-peek:star">⭐ <span>0</span></button><button class="react" data-rk="tide-peek:fire">🔥 <span>0</span></button></div>
       </div>
     </article>
     <div class="card flat">
@@ -1218,7 +1219,7 @@ if(tabsEl && navSentinel && "IntersectionObserver" in window){
 }
 
 /* ---------- catalog + suggestions ---------- */
-let CATALOG = [], BY_TITLE = new Map();
+let CATALOG = [], BY_TITLE = new Map(), NEWEST_DATE = "";
 let profile = Object.assign(emptyProfile(), store.get("pz613-profile-v1", {}));
 function saveProfile(){ store.set("pz613-profile-v1", profile); }
 const HUES = [262, 205, 140, 315, 20, 175];
@@ -1226,12 +1227,13 @@ function hueFor(title){ let h=0; for(const ch of title) h=(h*31+ch.charCodeAt(0)
 function cardHTML(e, why){
   const hue = hueFor(e.title);
   const soon = e.status === "upcoming";
+  const isNew = !soon && !!e.date && e.date === NEWEST_DATE;
   const thumbImg = e.youtubeId ? `<img class="thumb-img" src="https://i.ytimg.com/vi/${e.youtubeId}/hqdefault.jpg" alt="${e.title.replace(/"/g,"&quot;")}" loading="lazy">` : "";
   return `<button class="vcard" data-watch-title="${e.title.replace(/"/g,"&quot;")}">
     <span class="thumb" style="background:linear-gradient(135deg,hsl(${hue} 85% 42%),hsl(${(hue+70)%360} 90% 30%))">
       ${thumbImg}
       <span class="play"><svg viewBox="0 0 24 24"><path d="M6 3l16 9-16 9z"/></svg></span>
-      ${soon ? '<span class="badge soon" style="position:absolute;top:8px;left:8px">COMING SOON</span>' : '<span class="badge new" style="position:absolute;top:8px;left:8px">NEW</span>'}
+      ${soon ? '<span class="badge soon" style="position:absolute;top:8px;left:8px">COMING SOON</span>' : (isNew ? '<span class="badge new" style="position:absolute;top:8px;left:8px">NEW</span>' : '')}
     </span>
     <span class="body"><h3>${e.title}</h3>
       <span class="chips">${(e.characters||[]).map(c=>`<span class="chip">${c}</span>`).join("")}${e.series?`<span class="chip">${e.series}</span>`:""}${e.song?`<span class="chip">♪ ${e.song}</span>`:""}</span>
@@ -1327,12 +1329,26 @@ $("#player-fs").addEventListener("click", () => { const f = $(".player-frame"); 
 $(".player-frame").addEventListener("dblclick", () => { const f = $(".player-frame"); if(f.requestFullscreen) f.requestFullscreen(); });
 document.addEventListener("click", e => { if(e.target.closest("[data-close='player-pop']")) $("#player-frame").src = ""; });
 
-/* ---------- reactions & likes (this tab only) ---------- */
+/* ---------- reactions & likes (this device only) ---------- */
+let REACTS = store.get("pz613-reactions-v1", {});
+function saveReacts(){ store.set("pz613-reactions-v1", REACTS); }
+function setReacted(key, on){ if(on) REACTS[key] = 1; else delete REACTS[key]; saveReacts(); }
+function paintReact(b){
+  const on = !!REACTS[b.dataset.rk];
+  b.classList.toggle("on", on);
+  b.querySelector("span").textContent = Number(b.dataset.base || 0) + (on ? 1 : 0);
+}
+$$(".react[data-rk]").forEach(b => { b.dataset.base = b.querySelector("span").textContent; paintReact(b); });
+const likeBtn0 = $(".like-btn");
+if(likeBtn0 && REACTS["demo-like"]){ likeBtn0.classList.add("liked"); likeBtn0.querySelector("span").textContent = "1"; likeBtn0.firstChild.textContent = "💗 Like "; }
 document.addEventListener("click", e => {
   const r = e.target.closest(".react");
-  if(r){ const s = r.querySelector("span"); s.textContent = Number(s.textContent) + 1; r.style.transform = "scale(1.12)"; setTimeout(()=>r.style.transform="", 150); return; }
+  if(r){
+    if(r.dataset.rk){ setReacted(r.dataset.rk, !REACTS[r.dataset.rk]); paintReact(r); }
+    r.style.transform = "scale(1.12)"; setTimeout(()=>r.style.transform="", 150); return;
+  }
   const l = e.target.closest(".like-btn");
-  if(l){ const on = l.classList.toggle("liked"); const s = l.querySelector("span"); s.textContent = Math.max(0, Number(s.textContent) + (on?1:-1)); l.firstChild.textContent = on ? "💗 Like " : "🤍 Like "; return; }
+  if(l){ const on = l.classList.toggle("liked"); const s = l.querySelector("span"); s.textContent = Math.max(0, Number(s.textContent) + (on?1:-1)); l.firstChild.textContent = on ? "💗 Like " : "🤍 Like "; setReacted("demo-like", on); return; }
   const sh = e.target.closest(".share-btn");
   if(sh){ toast("🔗 on the real wall, share copies the post + my channel link"); }
 });
@@ -1596,7 +1612,7 @@ Promise.all([
   fetch("data/releases.json").then(r => r.json()).catch(() => null),
   fetch("data/calendar.json").then(r => r.json()).catch(() => null)
 ]).then(([cat, rel, cal]) => {
-  if(cat && Array.isArray(cat.entries)){ CATALOG = cat.entries; BY_TITLE = new Map(CATALOG.map(e => [e.title, e])); }
+  if(cat && Array.isArray(cat.entries)){ CATALOG = cat.entries; BY_TITLE = new Map(CATALOG.map(e => [e.title, e])); NEWEST_DATE = CATALOG.reduce((m, e) => (e.date && e.date > m) ? e.date : m, ""); }
   if(rel && Array.isArray(rel.releases)) RELEASES = rel.releases;
   renderCalendar(cal && Array.isArray(cal.items) ? cal.items : []);
   renderVideos();
