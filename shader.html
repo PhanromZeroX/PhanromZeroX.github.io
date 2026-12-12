@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Phantom Apex City — SDF Shader</title>
+<style>
+  html,body{margin:0;padding:0;height:100%;background:#07030f;overflow:hidden}
+  canvas{display:block;width:100vw;height:100vh;touch-action:none}
+  #hud{position:fixed;left:0;right:0;bottom:14px;text-align:center;color:#ffd7f4;
+       font-family:system-ui,sans-serif;font-weight:800;letter-spacing:.18em;font-size:13px;
+       text-shadow:0 0 12px #ff2fb3,0 0 30px #7b2fff;pointer-events:none}
+  #hud small{display:block;margin-top:4px;color:#9be9ff;font-weight:600;letter-spacing:.08em;
+       text-shadow:0 0 10px #00cfff}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud">PHANTOM APEX CITY<small>one shader · no models · no textures · drag to look</small></div>
+<script>
+const canvas=document.getElementById('c');
+const gl=canvas.getContext('webgl',{antialias:false});
+const vs=`attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`;
+const fs=`
+precision highp float;
+uniform vec2 R; uniform float T; uniform vec2 M;
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float hash1(float n){return fract(sin(n)*43758.5453);}
+float sdBox(vec3 p,vec3 b){vec3 q=abs(p)-b;return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.);}
+float sdCyl(vec3 p,float r,float h){vec2 d=vec2(length(p.xz)-r,abs(p.y)-h);return min(max(d.x,d.y),0.)+length(max(d,0.));}
+float smin(float a,float b,float k){float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}
+
+// returns vec2(distance, material)  mat: 0 ground 1 building 2 hub 3 crown 4 beacon
+vec2 map(vec3 p){
+  vec2 res=vec2(p.y,0.);                       // ground plane
+  // city blocks: domain repetition, streets carved by cell borders
+  vec2 cell=vec2(6.,6.);
+  vec2 id=floor(p.xz/cell);
+  vec2 q=mod(p.xz,cell)-cell*.5;
+  float hgt=2.+9.*hash(id);                    // building height per block
+  float wid=1.1+0.9*hash(id+7.3);
+  float distC=length(id);                      // keep center clear for hub
+  if(distC>1.4){
+    float b=sdBox(vec3(q.x,p.y-hgt*.5,q.y),vec3(wid,hgt*.5,wid));
+    // rooftop antenna on some
+    float ant=sdCyl(vec3(q.x,p.y-hgt-.7,q.y),.03,.7);
+    if(hash(id+3.1)>.55) b=min(b,ant);
+    if(b<res.x) res=vec2(b,1.);
+  }
+  // THE HUB: central tower, tapered by stacking
+  float hub=sdBox(p-vec3(0.,6.,0.),vec3(1.6,6.,1.6));
+  hub=smin(hub,sdBox(p-vec3(0.,12.6,0.),vec3(1.05,1.1,1.05)),.6);
+  hub=smin(hub,sdCyl(p-vec3(0.,14.6,0.),.16,1.2),.4);
+  if(hub<res.x) res=vec2(hub,2.);
+  // crown ring: glowing torus-ish band near top
+  float ring=length(vec2(length(p.xz)-1.85,p.y-13.4))-.14;
+  if(ring<res.x) res=vec2(ring,3.);
+  // orbiting beacon spheres
+  for(int i=0;i<3;i++){
+    float a=T*.35+float(i)*2.094;
+    vec3 c=vec3(cos(a)*3.4,11.5+sin(T*.8+float(i)*2.1)*.8,sin(a)*3.4);
+    float s=length(p-c)-.28;
+    if(s<res.x) res=vec2(s,4.);
+  }
+  return res;
+}
+vec3 normal(vec3 p){
+  vec2 e=vec2(.0015,0.);
+  return normalize(vec3(map(p+e.xyy).x-map(p-e.xyy).x,
+                        map(p+e.yxy).x-map(p-e.yxy).x,
+                        map(p+e.yyx).x-map(p-e.yyx).x));
+}
+float shadow(vec3 ro,vec3 rd){
+  float res=1.,t=.05;
+  for(int i=0;i<40;i++){
+    float h=map(ro+rd*t).x;
+    res=min(res,10.*h/t); t+=clamp(h,.02,.6);
+    if(res<.001||t>40.)break;
+  }
+  return clamp(res,0.,1.);
+}
+void main(){
+  vec2 uv=(2.*gl_FragCoord.xy-R)/R.y;
+  // camera: slow dolly orbit + drag look
+  float ang=T*.05+M.x*2.2;
+  float rad=26.+sin(T*.11)*3.;
+  vec3 ro=vec3(sin(ang)*rad,7.5+M.y*6.+sin(T*.07)*1.2,cos(ang)*rad);
+  vec3 ta=vec3(0.,6.5,0.);
+  vec3 fw=normalize(ta-ro), rt=normalize(cross(fw,vec3(0.,1.,0.))), up=cross(rt,fw);
+  vec3 rd=normalize(uv.x*rt+uv.y*up+1.6*fw);
+
+  // sky: deep purple gradient + stars + moon glow
+  vec3 col=mix(vec3(.05,.01,.12),vec3(.16,.03,.30),clamp(rd.y*1.6+.25,0.,1.));
+  col+=vec3(.9,.2,.7)*pow(clamp(1.-abs(rd.y+.05),0.,1.),6.)*.35;      // neon horizon
+  vec2 sp=rd.xz/(rd.y+.45);
+  float star=step(.997,hash(floor(sp*90.)))*clamp(rd.y*3.,0.,1.);
+  col+=vec3(star)*(0.6+0.4*sin(T*3.+hash(floor(sp*90.))*40.));
+  vec3 moonDir=normalize(vec3(-.45,.55,-.6));
+  float md=dot(rd,moonDir);
+  col+=vec3(.85,.9,1.)*smoothstep(.9993,.9997,md)*1.6;
+  col+=vec3(.4,.5,.9)*pow(clamp(md,0.,1.),90.)*.35;
+
+  // raymarch
+  float t=0.; float mat=-1.;
+  for(int i=0;i<110;i++){
+    vec3 p=ro+rd*t;
+    vec2 h=map(p);
+    if(h.x<.0012*t+.0008){mat=h.y;break;}
+    t+=h.x*.92;
+    if(t>90.)break;
+  }
+  if(mat>=0.){
+    vec3 p=ro+rd*t;
+    vec3 n=normal(p);
+    vec3 lig=normalize(vec3(-.45,.55,-.6));
+    float dif=clamp(dot(n,lig),0.,1.);
+    float sh=shadow(p+n*.03,lig);
+    float amb=.28+.22*n.y;
+    vec3 base=vec3(.10,.06,.20);
+    vec3 emit=vec3(0.);
+    if(mat<.5){ // ground: checker streets + neon grid lines
+      vec2 g=p.xz;
+      float chk=mod(floor(g.x/6.)+floor(g.y/6.),2.);
+      base=mix(vec3(.05,.03,.11),vec3(.09,.05,.17),chk);
+      vec2 gl2=abs(mod(g,6.)-3.);
+      float line=smoothstep(.10,.02,min(gl2.x,gl2.y));
+      emit=vec3(.0,.75,1.)*line*.55;
+      float lane=smoothstep(.06,.015,abs(mod(g.x,6.)-3.))*step(abs(mod(g.y,1.2)-.6),.3);
+      emit+=vec3(1.,.75,.2)*lane*.5;
+    }else if(mat<1.5){ // buildings: lit windows from hash grid
+      vec2 cell=vec2(6.,6.); vec2 id=floor(p.xz/cell);
+      base=mix(vec3(.08,.05,.18),vec3(.14,.07,.26),hash(id+1.7));
+      vec2 wuv=vec2((abs(n.x)>.5?p.z:p.x)*2.2,p.y*1.7);
+      vec2 wid2=floor(wuv); vec2 wf=fract(wuv);
+      float win=step(.25,wf.x)*step(wf.x,.75)*step(.3,wf.y)*step(wf.y,.8);
+      float lit=step(.45,hash(wid2+id*13.));
+      float flick=.85+.15*sin(T*2.+hash(wid2)*50.);
+      vec3 wcol=mix(vec3(1.,.72,.35),vec3(.45,.9,1.),step(.7,hash(wid2+4.)));
+      emit=wcol*win*lit*flick*1.5*step(.5,abs(n.x)+abs(n.z));
+      // neon roof edge
+      float hgt=2.+9.*hash(id);
+      emit+=vec3(1.,.15,.75)*smoothstep(.35,.0,abs(p.y-hgt))*.8;
+    }else if(mat<2.5){ // hub tower
+      base=vec3(.16,.08,.34);
+      vec2 wuv=vec2((abs(n.x)>.5?p.z:p.x)*2.6,p.y*1.9);
+      vec2 wid2=floor(wuv); vec2 wf=fract(wuv);
+      float win=step(.2,wf.x)*step(wf.x,.8)*step(.25,wf.y)*step(wf.y,.85);
+      float lit=step(.3,hash(wid2+99.));
+      emit=mix(vec3(1.,.45,.9),vec3(.5,.95,1.),hash(wid2+8.))*win*lit*1.7*step(.5,abs(n.x)+abs(n.z));
+      emit+=vec3(.55,.2,1.)*smoothstep(2.5,.0,abs(p.y-6.))*.25;
+    }else if(mat<3.5){ // crown ring
+      base=vec3(.2,.02,.2);
+      emit=vec3(1.,.12,.72)*(1.6+.7*sin(T*2.4));
+    }else{ // beacons
+      base=vec3(.02,.1,.14);
+      emit=vec3(.1,.9,1.)*(1.8+.8*sin(T*3.2+p.y));
+    }
+    col=base*(amb+dif*sh*vec3(.75,.8,1.))+emit;
+    // fog
+    float fog=1.-exp(-t*.016);
+    col=mix(col,vec3(.13,.03,.26),fog);
+  }
+  // vignette + gamma-ish
+  col*=1.-.32*dot(uv,uv)*.55;
+  col=pow(col,vec3(.85));
+  gl_FragColor=vec4(col,1.);
+}`;
+function sh(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);
+  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(s));return s;}
+const prog=gl.createProgram();
+gl.attachShader(prog,sh(gl.VERTEX_SHADER,vs));
+gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,fs));
+gl.linkProgram(prog);gl.useProgram(prog);
+const buf=gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+const loc=gl.getAttribLocation(prog,'p');
+gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+const uR=gl.getUniformLocation(prog,'R'),uT=gl.getUniformLocation(prog,'T'),uM=gl.getUniformLocation(prog,'M');
+let mx=0,my=0,drag=false,lx=0,ly=0;
+canvas.addEventListener('pointerdown',e=>{drag=true;lx=e.clientX;ly=e.clientY;});
+addEventListener('pointerup',()=>drag=false);
+addEventListener('pointermove',e=>{if(!drag)return;
+  mx+=(e.clientX-lx)/innerWidth;my=-(e.clientY-ly)/innerHeight+my;
+  my=Math.max(-.6,Math.min(.6,my));lx=e.clientX;ly=e.clientY;});
+function resize(){
+  const dpr=Math.min(devicePixelRatio||1,1.5);
+  canvas.width=innerWidth*dpr;canvas.height=innerHeight*dpr;
+  gl.viewport(0,0,canvas.width,canvas.height);
+}
+addEventListener('resize',resize);resize();
+const t0=performance.now();
+(function frame(){
+  gl.uniform2f(uR,canvas.width,canvas.height);
+  gl.uniform1f(uT,(performance.now()-t0)/1000);
+  gl.uniform2f(uM,mx,my);
+  gl.drawArrays(gl.TRIANGLES,0,3);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
