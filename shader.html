@@ -42,10 +42,48 @@ vec2 map(vec3 p){
   float distC=length(id);                      // keep center clear for hub
   if(distC>1.4){
     float b=sdBox(vec3(q.x,p.y-hgt*.5,q.y),vec3(wid,hgt*.5,wid));
-    // rooftop antenna on some
-    float ant=sdCyl(vec3(q.x,p.y-hgt-.7,q.y),.03,.7);
-    if(hash(id+3.1)>.55) b=min(b,ant);
+    // setback tier on taller buildings
+    if(hgt>6.){
+      float th=hgt*.45;
+      float tier=sdBox(vec3(q.x-(hash(id+5.)-.5)*.5,p.y-hgt-th*.5,q.y-(hash(id+6.)-.5)*.5),
+                       vec3(wid*.62,th*.5,wid*.62));
+      b=min(b,tier);
+    }
+    // rooftop water tower / AC boxes / antenna
+    float r=hash(id+3.1);
+    if(r>.72){
+      float wt=sdCyl(vec3(q.x-wid*.4,p.y-hgt-.55,q.y-wid*.4),.42,.55);
+      float legs=sdBox(vec3(q.x-wid*.4,p.y-hgt-.12,q.y-wid*.4),vec3(.34,.12,.34));
+      b=min(b,min(wt,legs));
+    }else if(r>.45){
+      b=min(b,sdBox(vec3(q.x+wid*.35,p.y-hgt-.22,q.y+wid*.3),vec3(.4,.22,.35)));
+      b=min(b,sdBox(vec3(q.x-wid*.45,p.y-hgt-.16,q.y-wid*.45),vec3(.28,.16,.28)));
+    }else if(r>.25){
+      b=min(b,sdCyl(vec3(q.x,p.y-hgt-.8,q.y),.025,.8));
+    }
+    // awning slab over storefront
+    b=min(b,sdBox(vec3(q.x,p.y-1.15,q.y),vec3(wid+.28,.07,wid+.28)));
     if(b<res.x) res=vec2(b,1.);
+  }
+  // street lamps at block corners (glowing heads, mat 5)
+  {
+    vec2 lq=mod(p.xz,6.)-3.;
+    float pole=sdCyl(vec3(lq.x,p.y-1.5,lq.y),.035,1.5);
+    if(pole<res.x) res=vec2(pole,5.);
+    float head=length(vec3(lq.x,p.y-3.05,lq.y))-.13;
+    if(head<res.x) res=vec2(head,6.);
+  }
+  // traffic: light orbs streaming down streets (mat 7 headlights, 8 taillights)
+  for(int i=0;i<4;i++){
+    float lane=float(i);
+    float speed=2.2+hash1(lane*7.)*2.;
+    float zz=mod(T*speed+lane*17.,72.)-36.;
+    float xx=(mod(lane,2.)<.5?-3.:3.)+ (hash1(lane*3.)-.5)*.0;
+    float car=length(p-vec3(xx+ (mod(lane,2.)<.5?.45:-.45),.32,zz))-.17;
+    if(car<res.x) res=vec2(car,mod(lane,2.)<.5?7.:8.);
+    float zz2=mod(-T*speed+lane*23.,72.)-36.;
+    float car2=length(p-vec3(xx-.45,.32,zz2))-.17;
+    if(car2<res.x) res=vec2(car2,8.);
   }
   // THE HUB: central tower, tapered by stacking
   float hub=sdBox(p-vec3(0.,6.,0.),vec3(1.6,6.,1.6));
@@ -127,19 +165,52 @@ void main(){
       emit=vec3(.0,.75,1.)*line*.55;
       float lane=smoothstep(.06,.015,abs(mod(g.x,6.)-3.))*step(abs(mod(g.y,1.2)-.6),.3);
       emit+=vec3(1.,.75,.2)*lane*.5;
-    }else if(mat<1.5){ // buildings: lit windows from hash grid
+    }else if(mat<1.5){ // buildings: detailed facades
       vec2 cell=vec2(6.,6.); vec2 id=floor(p.xz/cell);
-      base=mix(vec3(.08,.05,.18),vec3(.14,.07,.26),hash(id+1.7));
-      vec2 wuv=vec2((abs(n.x)>.5?p.z:p.x)*2.2,p.y*1.7);
+      float bh=hash(id+1.7);
+      base=mix(vec3(.07,.045,.16),vec3(.16,.08,.28),bh);
+      base=mix(base,vec3(.05,.10,.18),step(.75,hash(id+9.)));       // teal blocks
+      base=mix(base,vec3(.18,.06,.20),step(.85,hash(id+11.)));      // magenta blocks
+      float side=step(.5,abs(n.x)+abs(n.z));
+      float fu=(abs(n.x)>.5?p.z:p.x);
+      // floor bands / ledges
+      float band=smoothstep(.06,.0,abs(fract(p.y*1.7)-.02));
+      base*=1.-band*.35*side;
+      // corner trim glow on some towers
+      vec2 q2=mod(p.xz,6.)-3.; float wid2b=1.1+0.9*hash(id+7.3);
+      float corner=smoothstep(.09,.02,abs(abs(q2.x)-wid2b)+abs(abs(q2.y)-wid2b));
+      emit+=vec3(.2,.8,1.)*corner*step(.6,hash(id+21.))*.7*side;
+      // windows: frames, mullions, curtains, AC units, varied light
+      vec2 wuv=vec2(fu*2.2,p.y*1.7);
       vec2 wid2=floor(wuv); vec2 wf=fract(wuv);
+      float frame=step(.18,wf.x)*step(wf.x,.82)*step(.22,wf.y)*step(wf.y,.88);
       float win=step(.25,wf.x)*step(wf.x,.75)*step(.3,wf.y)*step(wf.y,.8);
-      float lit=step(.45,hash(wid2+id*13.));
+      float mull=step(abs(wf.x-.5),.035)+step(abs(wf.y-.55),.03);
+      float wh=hash(wid2+id*13.);
+      float lit=step(.42,wh);
       float flick=.85+.15*sin(T*2.+hash(wid2)*50.);
       vec3 wcol=mix(vec3(1.,.72,.35),vec3(.45,.9,1.),step(.7,hash(wid2+4.)));
-      emit=wcol*win*lit*flick*1.5*step(.5,abs(n.x)+abs(n.z));
-      // neon roof edge
+      wcol=mix(wcol,vec3(1.,.4,.85),step(.9,hash(wid2+6.)));
+      float curtain=step(wf.x,.45)*step(.8,hash(wid2+15.));
+      emit+=wcol*win*lit*flick*(1.5-curtain*.8)*side;
+      emit+=vec3(.35,.5,.8)*win*(1.-lit)*.18*side;                 // dark glass sheen
+      base*=1.-(frame-win)*.5*side;                                // window frames
+      base*=1.-clamp(mull,0.,1.)*win*.55*side;                     // mullions
+      float ac=step(.86,hash(wid2+31.))*step(.3,wf.x)*step(wf.x,.7)*step(wf.y,.3)*step(.12,wf.y);
+      base=mix(base,vec3(.32,.34,.4),ac*side);                      // AC boxes under windows
+      // storefront: bright ground floor + sign strip
+      float shop=smoothstep(1.15,.9,p.y)*side;
+      emit+=mix(vec3(1.,.6,.25),vec3(.3,.95,1.),step(.5,hash(id+41.)))*shop*.9;
+      float sign=smoothstep(.16,.05,abs(p.y-1.45))*side*step(.35,hash(id+43.));
+      emit+=mix(vec3(1.,.15,.7),vec3(.1,1.,.75),step(.5,hash(id+47.)))*sign*(1.3+.5*sin(T*4.+hash(id)*20.));
+      // vertical neon blade sign on some buildings
+      float blade=step(.72,hash(id+53.))*smoothstep(.14,.04,abs(fu-(floor(p.xz/6.).x*6.+3.)))
+                  *step(2.,p.y)*step(p.y,2.+9.*hash(id)-.5)*side;
+      emit+=vec3(1.,.2,.85)*blade*(1.2+.6*sin(T*5.+p.y*2.));
+      // blinking antenna tip / roof edge
       float hgt=2.+9.*hash(id);
-      emit+=vec3(1.,.15,.75)*smoothstep(.35,.0,abs(p.y-hgt))*.8;
+      emit+=vec3(1.,.15,.75)*smoothstep(.3,.0,abs(p.y-hgt))*.7;
+      emit+=vec3(1.,.1,.1)*smoothstep(.25,.0,abs(p.y-hgt-1.6))*step(.5,sin(T*2.2+hash(id)*30.))*2.;
     }else if(mat<2.5){ // hub tower
       base=vec3(.16,.08,.34);
       vec2 wuv=vec2((abs(n.x)>.5?p.z:p.x)*2.6,p.y*1.9);
@@ -151,9 +222,20 @@ void main(){
     }else if(mat<3.5){ // crown ring
       base=vec3(.2,.02,.2);
       emit=vec3(1.,.12,.72)*(1.6+.7*sin(T*2.4));
-    }else{ // beacons
+    }else if(mat<4.5){ // beacons
       base=vec3(.02,.1,.14);
       emit=vec3(.1,.9,1.)*(1.8+.8*sin(T*3.2+p.y));
+    }else if(mat<5.5){ // lamp poles
+      base=vec3(.05,.05,.09);
+    }else if(mat<6.5){ // lamp heads
+      base=vec3(.1,.08,.05);
+      emit=vec3(1.,.78,.42)*2.2;
+    }else if(mat<7.5){ // headlights
+      base=vec3(.1,.1,.1);
+      emit=vec3(1.,.92,.75)*2.6;
+    }else{ // taillights
+      base=vec3(.1,.02,.02);
+      emit=vec3(1.,.08,.12)*2.4;
     }
     col=base*(amb+dif*sh*vec3(.75,.8,1.))+emit;
     // fog
