@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phantom Apex City</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:#07040f;font-family:'Segoe UI',system-ui,sans-serif}
+#city{position:fixed;inset:0;width:100%;height:100%}
+#title{position:fixed;top:4vh;width:100%;text-align:center;color:#fff;z-index:5;pointer-events:none}
+#title h1{font-size:clamp(26px,6vw,52px);letter-spacing:3px;text-shadow:0 0 18px #ff00c8,0 0 44px #7b2fff}
+#title h1 span{color:#7df9ff;text-shadow:0 0 18px #00e5ff,0 0 44px #0077ff}
+#title p{opacity:.8;font-size:clamp(12px,2.5vw,16px);text-shadow:0 1px 6px #000}
+</style></head><body>
+<canvas id="city"></canvas>
+<div id="title"><h1>PHANTOM <span>APEX CITY</span></h1><p>a mind that grows, inside a machine that doesn't drift</p></div>
+<script>
+const cv=document.getElementById('city'),ctx=cv.getContext('2d');
+let W,H;function rs(){W=cv.width=innerWidth*devicePixelRatio;H=cv.height=innerHeight*devicePixelRatio}rs();addEventListener('resize',rs);
+const D=()=>devicePixelRatio;
+const buildings=[
+ {x:.50,w:.10,h:.62,name:'HUB',c:'#ff00c8',icon:'👑'},
+ {x:.30,w:.09,h:.42,name:"KEEPER'S LIBRARY",c:'#00e5ff',icon:'📚'},
+ {x:.70,w:.09,h:.46,name:'FACTORY',c:'#ffb300',icon:'🏭'},
+ {x:.14,w:.08,h:.34,name:'ARENA',c:'#ff5252',icon:'⚔️'},
+ {x:.86,w:.08,h:.36,name:'QUEST BOARD',c:'#69f0ae',icon:'📌'},
+ {x:.40,w:.07,h:.30,name:'ENGINE ROOM',c:'#b388ff',icon:'⚙️'},
+ {x:.60,w:.07,h:.28,name:'GAZETTE',c:'#82b1ff',icon:'📰'},
+];
+const citizens=Array.from({length:26},(_,i)=>({x:Math.random(),v:(Math.random()*.5+.2)*(Math.random()<.5?-1:1)*.00012,lane:Math.random(),c:['#7df9ff','#ff7ae0','#ffe082','#b9f6ca'][i%4],ph:Math.random()*6.28}));
+const stars=Array.from({length:130},()=>({x:Math.random(),y:Math.random()*.55,r:Math.random()*1.8+.4,ph:Math.random()*6.28}));
+const sparks=Array.from({length:40},()=>({x:Math.random(),y:Math.random(),v:Math.random()*.0004+.0001,ph:Math.random()*6.28}));
+let mx=.5;addEventListener('mousemove',e=>mx=e.clientX/innerWidth);
+addEventListener('touchmove',e=>mx=e.touches[0].clientX/innerWidth,{passive:true});
+function draw(t){
+ const d=D(),ground=H*.86,px=(mx-.5);
+ // sky
+ const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#0a0520');sky.addColorStop(.6,'#1a0b38');sky.addColorStop(1,'#07040f');
+ ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+ // stars
+ for(const s of stars){const a=.35+.65*Math.abs(Math.sin(t*.001+s.ph));ctx.globalAlpha=a;ctx.fillStyle='#cfe9ff';
+   ctx.beginPath();ctx.arc((s.x-px*.01)*W,s.y*H,s.r*d,0,6.29);ctx.fill()}
+ ctx.globalAlpha=1;
+ // moon
+ const mxp=W*.84-px*W*.02,myp=H*.16,mr=34*d;
+ const mg=ctx.createRadialGradient(mxp,myp,mr*.4,mxp,myp,mr*3);mg.addColorStop(0,'rgba(200,220,255,.5)');mg.addColorStop(1,'transparent');
+ ctx.fillStyle=mg;ctx.fillRect(mxp-mr*3,myp-mr*3,mr*6,mr*6);
+ ctx.fillStyle='#e8f0ff';ctx.beginPath();ctx.arc(mxp,myp,mr,0,6.29);ctx.fill();
+ ctx.fillStyle='rgba(160,180,220,.5)';ctx.beginPath();ctx.arc(mxp-mr*.3,myp-mr*.2,mr*.18,0,6.29);ctx.fill();
+ ctx.beginPath();ctx.arc(mxp+mr*.25,myp+mr*.3,mr*.13,0,6.29);ctx.fill();
+ // back skyline
+ ctx.fillStyle='#120826';
+ for(let i=0;i<26;i++){const bw=W/22,bx=i*bw-px*W*.015,bh=H*(.18+((i*37)%10)/38);
+   ctx.fillRect(bx,ground-bh,bw*.82,bh)}
+ // buildings
+ for(const b of buildings){
+   const bw=b.w*W,bx=b.x*W-bw/2-px*W*.03,bh=b.h*H,by=ground-bh;
+   const pulse=.75+.25*Math.sin(t*.002+b.x*20);
+   ctx.shadowColor=b.c;ctx.shadowBlur=26*d*pulse;
+   const g=ctx.createLinearGradient(0,by,0,ground);g.addColorStop(0,'#1c1038');g.addColorStop(1,'#0b0620');
+   ctx.fillStyle=g;ctx.fillRect(bx,by,bw,bh);
+   ctx.strokeStyle=b.c;ctx.lineWidth=2*d;ctx.strokeRect(bx,by,bw,bh);
+   ctx.shadowBlur=0;
+   // roof beacon
+   ctx.fillStyle=b.c;ctx.globalAlpha=pulse;ctx.beginPath();ctx.arc(bx+bw/2,by-8*d,4*d,0,6.29);ctx.fill();ctx.globalAlpha=1;
+   // windows
+   const cols=Math.max(2,Math.floor(bw/(22*d))),rows=Math.floor(bh/(30*d));
+   for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){
+     const on=((i*7+j*13+Math.floor(t/900))%5)!==0;
+     ctx.fillStyle=on?b.c:'rgba(255,255,255,.07)';ctx.globalAlpha=on?.75:.5;
+     ctx.fillRect(bx+8*d+i*(bw-16*d)/cols,by+14*d+j*(bh-40*d)/rows,9*d,12*d)}
+   ctx.globalAlpha=1;
+   // icon + label
+   ctx.font=`${26*d}px serif`;ctx.textAlign='center';ctx.fillText(b.icon,bx+bw/2,by-24*d);
+   ctx.font=`bold ${Math.max(10,11*d)}px 'Segoe UI',sans-serif`;ctx.fillStyle='#fff';
+   ctx.shadowColor=b.c;ctx.shadowBlur=10*d;ctx.fillText(b.name,bx+bw/2,ground+24*d);ctx.shadowBlur=0;
+ }
+ // ground + neon street lines
+ ctx.fillStyle='#05030d';ctx.fillRect(0,ground,W,H-ground);
+ for(let i=0;i<3;i++){ctx.strokeStyle=i%2?'rgba(255,0,200,.55)':'rgba(0,229,255,.55)';ctx.lineWidth=2*d;
+   ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=12*d;ctx.beginPath();
+   ctx.moveTo(0,ground+(14+i*22)*d);ctx.lineTo(W,ground+(14+i*22)*d);ctx.stroke()}
+ ctx.shadowBlur=0;
+ // citizens walking
+ for(const c of citizens){
+   c.x+=c.v;if(c.x<0||c.x>1)c.v*=-1;
+   const cx=c.x*W-px*W*.05,cy=ground+(10+c.lane*46)*d+Math.sin(t*.008+c.ph)*2*d;
+   ctx.fillStyle=c.c;ctx.shadowColor=c.c;ctx.shadowBlur=10*d;
+   ctx.beginPath();ctx.arc(cx,cy-9*d,4.5*d,0,6.29);ctx.fill();           // head
+   ctx.fillRect(cx-3*d,cy-5*d,6*d,10*d);                                   // body
+   ctx.shadowBlur=0;
+ }
+ // rising sparks
+ for(const s of sparks){s.y-=s.v;if(s.y<0){s.y=1;s.x=Math.random()}
+   ctx.globalAlpha=.3+.7*Math.abs(Math.sin(t*.003+s.ph));ctx.fillStyle='#ffd54f';
+   ctx.beginPath();ctx.arc(s.x*W,s.y*H,1.8*d,0,6.29);ctx.fill()}
+ ctx.globalAlpha=1;
+ requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+</script></body></html>
